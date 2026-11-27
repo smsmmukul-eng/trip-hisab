@@ -372,9 +372,13 @@
 
                 <!-- Section 3: Flexiload Tab -->
                 <div id="subViewRecharge" class="space-y-3 text-xs hidden">
+                    <div id="flexiloadEligibilityNotice" class="bg-amber-50 border border-amber-300 p-2.5 rounded text-amber-900 font-bold text-[11px]">
+                        ধাপ যাচাই হচ্ছে...
+                    </div>
+
                     <form id="rechargeForm" onsubmit="submitRechargeRequest(event)" class="space-y-2.5 bg-white p-3.5 rounded border shadow-sm">
-                        <h4 class="font-bold text-blue-900 border-b pb-1.5"><i class="fa-solid fa-mobile-screen-button"></i> মোবাইল ফ্লেক্সিলোড</h4>
-                        <p class="text-gray-600">ℹ️ ১০ টাকা থেকে ৩০০ টাকা পর্যন্ত ফ্লেক্সিলোড নিতে পারবেন। ১০০ টাকার নিচে ১০ টাকা এবং ১০০ থেকে ৩০০ টাকায় ১৫ টাকা সার্ভিস চার্জ।</p>
+                        <h4 class="font-bold text-blue-900 border-b pb-1.5"><i class="fa-solid fa-mobile-screen-button"></i> মোবাইল ফ্লেক্সিলোড (৭ দিনের পরিশোধ কাউন্টডাউন)</h4>
+                        <p class="text-gray-600">ℹ️ ১ম ধাপে ১০০৳, ২য় ধাপে ২০০৳ এবং ৩য় ধাপে ৩০০৳ পর্যন্ত নিতে পারবেন। ১০০ টাকার নিচে ১০ টাকা এবং ১০০ থেকে ৩০০ টাকায় ১৫ টাকা সার্ভিস চার্জ। ৭ দিনের মধ্যে পরিশোধ করতে হবে।</p>
                         
                         <div>
                             <label class="font-semibold block mb-0.5">অপারেটর সিলেক্ট করুন:</label>
@@ -391,8 +395,8 @@
                             <input type="tel" id="rechPhone" required placeholder="017XXXXXXXX" class="w-full p-2 border rounded outline-none">
                         </div>
                         <div>
-                            <label class="font-semibold block mb-0.5">টাকার পরিমাণ (১০ - ৩০০ টাকা):</label>
-                            <input type="number" id="rechAmount" min="10" max="300" oninput="calculateRechargeTotal()" required placeholder="যেমন: ৫০ বা ২০০" class="w-full p-2 border rounded font-bold text-blue-700 outline-none">
+                            <label id="rechAmountLabel" class="font-semibold block mb-0.5">টাকার পরিমাণ (১০ - ১০০ টাকা):</label>
+                            <input type="number" id="rechAmount" min="10" max="300" oninput="calculateRechargeTotal()" required placeholder="যেমন: ৫০ বা ১০০" class="w-full p-2 border rounded font-bold text-blue-700 outline-none">
                         </div>
                         <div id="rechargeCalculationPreview" class="bg-blue-50 p-2 rounded border border-blue-200 text-blue-900 font-bold">
                             সার্ভিস চার্জ ও মোট খরচ: পরিমাণ লিখুন...
@@ -419,11 +423,11 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded shadow hover:bg-blue-800">ফ্লেক্সিলোড রিকোয়েস্ট পাঠান (২০ মিনিট প্রসেসিং)</button>
+                        <button type="submit" id="rechargeSubmitBtn" class="w-full bg-blue-700 text-white font-bold py-2.5 rounded shadow hover:bg-blue-800">ফ্লেক্সিলোড রিকোয়েস্ট পাঠান (৭ দিনের শর্তে)</button>
                     </form>
 
                     <div class="bg-white p-3 rounded border shadow-sm space-y-2">
-                        <h4 class="font-bold text-blue-900 border-b pb-1"><i class="fa-solid fa-clock-rotate-left"></i> আমার ফ্লেক্সিলোড ও কাউন্টডাউন ট্র্যাকিং:</h4>
+                        <h4 class="font-bold text-blue-900 border-b pb-1"><i class="fa-solid fa-clock-rotate-left"></i> আমার ফ্লেক্সিলোড ৭ দিনের কাউন্টডাউন ও পরিশোধ ট্র্যাকিং:</h4>
                         <div id="customerRechargeHistory" class="space-y-2"></div>
                     </div>
                 </div>
@@ -446,6 +450,14 @@
                     হটলাইন, জরুরী সেবা, পুলিশ, ফায়ার সার্ভিস, হাসপাতাল ও ৬৪ জেলার দূরত্ব ও লোকেশন
                 </div>
 
+                <!-- Permanent Driving License & BRTA Info Box -->
+                <div class="bg-emerald-50 border-2 border-emerald-400 p-3 rounded-lg shadow-sm space-y-1.5 text-xs text-emerald-950 leading-relaxed">
+                    <p class="font-extrabold text-emerald-900 text-sm"><i class="fa-solid fa-id-card-clip"></i> ড্রাইভিং লাইসেন্স ও গাড়ির কাগজপত্র বিশেষ সুবিধা</p>
+                    <p class="font-semibold">
+                        আপনাদের ড্রাইভিং লাইসেন্সের যে কোন সমস্যার জন্য আমাদের সাথে হটলাইনে বা WhatsApp এ যোগাযোগ করতে পারেন, এবং নতুন লাইসেন্স করতে বা শ্রেণি আপডেট করতে বা রিনিউ করতে একদম BRTA অফিস খরচে করতে পারেন। আমাদের (টিপের হিসাব) এই অ্যাপটি ব্যবহার করার কারণে এই সুবিধা আপনারা সব সময় পাবেন বা যে কোন গাড়ির কাগজ পত্রের তথ্য জানতে পারবেন।
+                    </p>
+                </div>
+
                 <div class="bg-white border rounded p-3 shadow-sm space-y-2">
                     <p class="font-bold text-gray-800 border-b pb-1">হটলাইন ও যোগাযোগের মাধ্যম:</p>
                     <div class="space-y-1.5">
@@ -466,16 +478,16 @@
 
                 <div class="flex overflow-x-auto space-x-1 py-1">
                     <button type="button" onclick="showContactTab('dist')" class="px-2.5 py-1 bg-purple-700 text-white rounded whitespace-nowrap">৬৪ জেলার দূরত্ব ও লোকেশন</button>
-                    <button type="button" onclick="showContactTab('police')" class="px-2.5 py-1 bg-blue-700 text-white rounded whitespace-nowrap">পুলিশ</button>
-                    <button type="button" onclick="showContactTab('fire')" class="px-2.5 py-1 bg-red-700 text-white rounded whitespace-nowrap">ফায়ার সার্ভিস</button>
-                    <button type="button" onclick="showContactTab('hospital')" class="px-2.5 py-1 bg-green-700 text-white rounded whitespace-nowrap">হাসপাতাল</button>
+                    <button type="button" onclick="showContactTab('police')" class="px-2.5 py-1 bg-blue-700 text-white rounded whitespace-nowrap">সারা দেশের পুলিশ</button>
+                    <button type="button" onclick="showContactTab('fire')" class="px-2.5 py-1 bg-red-700 text-white rounded whitespace-nowrap">সারা দেশের ফায়ার সার্ভিস</button>
+                    <button type="button" onclick="showContactTab('hospital')" class="px-2.5 py-1 bg-green-700 text-white rounded whitespace-nowrap">সারা দেশের হাসপাতাল</button>
                 </div>
 
                 <div id="districtSearchBox" class="mb-1">
-                    <input type="text" id="distSearch" oninput="filterDistricts()" placeholder="জেলার নাম দিয়ে দূরত্ব ও লোকেশন খুঁজুন..." class="w-full p-2 border rounded text-xs outline-none">
+                    <input type="text" id="distSearch" oninput="filterDistricts()" placeholder="জেলার নাম দিয়ে দূরত্ব, পুলিশ, ফায়ার সার্ভিস ও হাসপাতাল খুঁজুন..." class="w-full p-2 border rounded text-xs outline-none">
                 </div>
 
-                <div id="contactTabContent" class="bg-white border p-3 rounded min-h-[220px] max-h-[320px] overflow-y-auto"></div>
+                <div id="contactTabContent" class="bg-white border p-3 rounded min-h-[220px] max-h-[340px] overflow-y-auto"></div>
             </div>
 
             <!-- Google Maps Screen -->
@@ -528,11 +540,20 @@
                     </div>
                 </div>
 
-                <!-- Single Box: All Loan & Flexiload Applications Entry -->
+                <!-- Active / Pending Loan & Flexiload Applications Entry Box -->
                 <div class="bg-purple-50 border border-purple-200 p-3 rounded space-y-2 text-xs shadow-sm">
-                    <h4 class="font-bold text-purple-900 border-b border-purple-200 pb-1"><i class="fa-solid fa-list-check"></i> সকল লোন ও ফ্লেক্সিলোড আবেদন এন্ট্রি বক্স</h4>
+                    <h4 class="font-bold text-purple-900 border-b border-purple-200 pb-1"><i class="fa-solid fa-list-check"></i> চলমান ও পেন্ডিং লোন/ফ্লেক্সিলোড আবেদন বক্স</h4>
+                    <p class="text-[10px] text-purple-700">💡 ছবি বা ডকুমেন্ট বড় করে দেখতে ও ডাউনলোড করতে ছবির ওপর ক্লিক করুন। পরিশোধ/পেইড হলে নিচের কমপ্লিট বক্সে চলে যাবে।</p>
                     <div id="adminAllApplicationsBox" class="space-y-2 max-h-64 overflow-y-auto">
-                        <p class="text-[11px] text-gray-500">কোনো আবেদন নেই।</p>
+                        <p class="text-[11px] text-gray-500">কোনো সক্রিয় বা পেন্ডিং আবেদন নেই।</p>
+                    </div>
+                </div>
+
+                <!-- Completed Box: Paid Loans & Completed/Paid Flexiloads -->
+                <div class="bg-green-50 border border-green-300 p-3 rounded space-y-2 text-xs shadow-sm">
+                    <h4 class="font-bold text-green-900 border-b border-green-200 pb-1"><i class="fa-solid fa-circle-check"></i> কমপ্লিট বক্স (পেইড ও সম্পন্ন লোন/ফ্লেক্সিলোড)</h4>
+                    <div id="adminCompletedBox" class="space-y-2 max-h-60 overflow-y-auto">
+                        <p class="text-[11px] text-gray-500">এখনো কোনো কমপ্লিট রেকর্ড নেই।</p>
                     </div>
                 </div>
 
@@ -557,6 +578,25 @@
                 <div class="flex space-x-2 pt-2">
                     <button type="button" onclick="captureFacePhoto()" class="flex-1 bg-green-600 text-white font-bold py-2 rounded">ছবি তুলুন</button>
                     <button type="button" onclick="closeCameraModal()" class="bg-gray-500 text-white font-bold px-4 py-2 rounded">বাতিল</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Doc / Photo Zoom & Download Modal (For Admin) -->
+        <div id="docPreviewModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-xl p-4 shadow-2xl text-xs space-y-3 text-center">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 id="docPreviewTitle" class="font-bold text-purple-900 text-sm">ডকুমেন্ট / ছবি প্রিভিউ</h3>
+                    <button type="button" onclick="closeDocPreviewModal()" class="text-gray-600 hover:text-red-600 font-bold text-lg">&times;</button>
+                </div>
+                <div class="max-h-[65vh] overflow-auto bg-gray-100 rounded p-2 flex items-center justify-center">
+                    <img id="docPreviewImg" src="" alt="Preview" class="max-w-full max-h-[60vh] object-contain rounded shadow">
+                </div>
+                <div class="flex space-x-2 pt-1">
+                    <a id="docDownloadLink" href="#" download="document.jpg" class="flex-1 bg-green-600 text-white font-bold py-2 rounded shadow hover:bg-green-700 flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> ডাউনলোড করুন
+                    </a>
+                    <button type="button" onclick="closeDocPreviewModal()" class="bg-gray-600 text-white font-bold px-4 py-2 rounded">বন্ধ করুন</button>
                 </div>
             </div>
         </div>
@@ -648,12 +688,48 @@
                         </select>
                     </div>
                     <div>
-                        <label class="font-semibold block mb-0.5">ট্রানজেকশন আইডি (TrxID):</label>
+                        <label class="font-semibold block mb-0.5">ট্রানজেকশন নম্বর (TrxID):</label>
                         <input type="text" id="repayTrxId" required placeholder="যেমন: 8N76T..." class="w-full p-2 border rounded outline-none">
                     </div>
                     <div class="flex space-x-2 pt-2">
                         <button type="submit" class="flex-1 bg-green-600 text-white font-bold py-2 rounded">পরিশোধ জমা দিন</button>
                         <button type="button" onclick="closeRepayModal()" class="bg-gray-400 text-white font-bold px-3 py-2 rounded">বাতিল</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recharge Repayment Modal -->
+        <div id="rechRepayModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-xl p-4 shadow-xl text-xs space-y-3">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="font-bold text-blue-900 text-sm"><i class="fa-solid fa-money-bill-wave"></i> ফ্লেক্সিলোড পরিশোধ ফরম</h3>
+                    <button type="button" onclick="closeRechRepayModal()" class="text-gray-500 hover:text-red-600 font-bold text-base">&times;</button>
+                </div>
+
+                <form onsubmit="submitRechargeRepayment(event)" class="space-y-2">
+                    <input type="hidden" id="repayRechId" value="">
+                    <div id="rechRepayAmountInfo" class="bg-blue-50 p-2 rounded text-[11px] font-bold text-blue-900">
+                        মোট প্রদেয়: ৳0
+                    </div>
+                    <div class="bg-amber-50 p-2 rounded text-[11px] font-bold text-amber-900">
+                        বিকাশ/নগদ: <strong>01711-573501</strong> | রকেট: <strong>01613-573627</strong> | হটলাইন: <strong>09638-639227</strong>
+                    </div>
+                    <div>
+                        <label class="font-semibold block mb-0.5">টাকা কোন মাধ্যমে পাঠিয়েছেন:</label>
+                        <select id="rechRepayMethod" class="w-full p-2 border rounded outline-none">
+                            <option value="বিকাশ">বিকাশ (01711-573501)</option>
+                            <option value="নগদ">নগদ (01711-573501)</option>
+                            <option value="রকেট">রকেট এজেন্ট (01613-573627)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="font-semibold block mb-0.5">ট্রানজেকশন নম্বর (TrxID):</label>
+                        <input type="text" id="rechRepayTrxId" required placeholder="যেমন: 8N76T..." class="w-full p-2 border rounded outline-none">
+                    </div>
+                    <div class="flex space-x-2 pt-2">
+                        <button type="submit" class="flex-1 bg-green-600 text-white font-bold py-2 rounded">পরিশোধ জমা দিন</button>
+                        <button type="button" onclick="closeRechRepayModal()" class="bg-gray-400 text-white font-bold px-3 py-2 rounded">বাতিল</button>
                     </div>
                 </form>
             </div>
@@ -698,90 +774,87 @@
         const ROCKET_LINE = "01613-573627";
         const HOTLINE_NUMBER = "09638-639227";
 
+        const DISTRICTS_DATA = [
+            { name: "ঢাকা", dist: "০ কি.মি.", loc: "রাজধানী ও কেন্দ্রীয় প্রশাসনিক এলাকা।", police: "০২-২২৩৩৮৮১১১ / ৯৯৯", fire: "০২-২২৩৩৫৫৫৫৫ / ৯৯৯", hospital: "ঢাকা মেডিকেল কলেজ হাসপাতাল (০২-৫৫১৬৫০৮৮)" },
+            { name: "টাঙ্গাইল", dist: "৯৮ কি.মি.", loc: "ঢাকা থেকে উত্তর দিকে ৯৮ কি.মি. দূরে অবস্থিত।", police: "০১৭১৩-৩৭৩৫০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৫০১ / ৯৯৯", hospital: "টাঙ্গাইল জেনারেল হাসপাতাল (০১৭১১-৩৭৩৫০০)" },
+            { name: "গাজীপুর", dist: "৩৭ কি.মি.", loc: "ঢাকা সংলগ্ন উত্তর দিকে ৩৭ কি.মি.", police: "০১৭১৩-৩৭৩৪০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৪০১ / ৯৯৯", hospital: "শহীদ তাজউদ্দীন আহমদ মেডিকেল কলেজ হাসপাতাল" },
+            { name: "নারায়ণগঞ্জ", dist: "১৭ কি.মি.", loc: "ঢাকার দক্ষিণ-পূর্বে ১৭ কি.মি.", police: "০১৭১৩-৩৭৩৩০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৩০১ / ৯৯৯", hospital: "নারায়ণগঞ্জ ৩০০ শয্যা হাসপাতাল" },
+            { name: "মুন্সীগঞ্জ", dist: "২৭ কি.মি.", loc: "ঢাকার দক্ষিণ দিকে ২৭ কি.মি.", police: "০১৭১৩-৩৭৩২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩২০১ / ৯৯৯", hospital: "মুন্সীগঞ্জ জেনারেল হাসপাতাল" },
+            { name: "মানিকগঞ্জ", dist: "৬৩ কি.মি.", loc: "ঢাকার পশ্চিমে ৬৩ কি.মি.", police: "০১৭১৩-৩৭৩১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩১০১ / ৯৯৯", hospital: "কর্নেল মালেক মেডিকেল কলেজ হাসপাতাল, মানিকগঞ্জ" },
+            { name: "নরসিংদী", dist: "৫০ কি.মি.", loc: "ঢাকার উত্তর-পূর্বে ৫০ কি.মি.", police: "০১৭১৩-৩৭৩৬০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৬০১ / ৯৯৯", hospital: "নরসিংদী জেলা হাসপাতাল" },
+            { name: "ফরিদপুর", dist: "১৪৫ কি.মি.", loc: "পদ্মা নদীর দক্ষিণ পাড়ে ১৪৫ কি.মি.", police: "০১৭১৩-৩৭৩৭০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৭০১ / ৯৯৯", hospital: "বঙ্গবন্ধু শেখ মুজিব মেডিকেল কলেজ হাসপাতাল, ফরিদপুর" },
+            { name: "মাদারীপুর", dist: "১৩২ কি.মি.", loc: "দক্ষিণ অঞ্চলে ১৩২ কি.মি.", police: "০১৭১৩-৩৭৩৮০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৮০১ / ৯৯৯", hospital: "মাদারীপুর সদর হাসপাতাল" },
+            { name: "শরীয়তপুর", dist: "১২০ কি.মি.", loc: "পদ্মা সেতুর দক্ষিণ পাড়ে ১২০ কি.মি.", police: "০১৭১৩-৩৭৩৯০০ / ৯৯৯", fire: "০১৭১৩-৩৭৩৯০১ / ৯৯৯", hospital: "শরীয়তপুর সদর হাসপাতাল" },
+            { name: "রাজবাড়ী", dist: "১৩৫ কি.মি.", loc: "পদ্মা তীরের পশ্চিম অঞ্চলে ১৩৫ কি.মি.", police: "০১৭১৩-৩৭৪০০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪০০১ / ৯৯৯", hospital: "রাজবাড়ী সদর হাসপাতাল" },
+            { name: "গোপালগঞ্জ", dist: "১৬০ কি.মি.", loc: "দক্ষিণ-পশ্চিমাঞ্চলে ১৬০ কি.মি.", police: "০১৭১৩-৩৭৪১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪১০১ / ৯৯৯", hospital: "গোপালগঞ্জ জেনারেল হাসপাতাল" },
+            { name: "কিশোরগঞ্জ", dist: "১১৪ কি.মি.", loc: "উত্তর-পূর্বাঞ্চলে ১১৪ কি.মি.", police: "০১৭১৩-৩৭৪২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪২০১ / ৯৯৯", hospital: "শহীদ সৈয়দ নজরুল ইসলাম মেডিকেল কলেজ হাসপাতাল" },
+            { name: "ময়মনসিংহ", dist: "১২০ কি.মি.", loc: "ব্রহ্মপুত্র নদের তীরে ১২০ কি.মি.", police: "০১৭১৩-৩৭৪৩০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৩০১ / ৯৯৯", hospital: "ময়মনসিংহ মেডিকেল কলেজ হাসপাতাল" },
+            { name: "নেত্রকোণা", dist: "১৬০ কি.মি.", loc: "উত্তরাঞ্চলে ১৬০ কি.মি.", police: "০১৭১৩-৩৭৪৪০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৪০১ / ৯৯৯", hospital: "নেত্রকোণা আধুনিক সদর হাসপাতাল" },
+            { name: "শেরপুর", dist: "১৮০ কি.মি.", loc: "সীমান্তবর্তী পাহাড়ি এলাকায় ১৮০ কি.মি.", police: "০১৭১৩-৩৭৪৫০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৫০১ / ৯৯৯", hospital: "শেরপুর জেলা হাসপাতাল" },
+            { name: "জামালপুর", dist: "১৪০ কি.মি.", loc: "যমুনা নদীর পূর্ব তীরে ১৪০ কি.মি.", police: "০১৭১৩-৩৭৪৬০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৬০১ / ৯৯৯", hospital: "জামালপুর জেনারেল হাসপাতাল" },
+            { name: "চট্টগ্রাম", dist: "২৪২ কি.মি.", loc: "দক্ষিণ-পূর্ব উপকূলীয় বন্দরনগরী ২৪২ কি.মি.", police: "০১৭১৩-৩৭৪৭০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৭০১ / ৯৯৯", hospital: "চট্টগ্রাম মেডিকেল কলেজ হাসপাতাল" },
+            { name: "কক্সবাজার", dist: "৩৯৫ কি.মি.", loc: "দক্ষিণ প্রান্তে সমুদ্র সৈকত সংলগ্ন ৩৯৫ কি.মি.", police: "০১৭১৩-৩৭৪৮০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৮০১ / ৯৯৯", hospital: "কক্সবাজার সদর হাসপাতাল" },
+            { name: "রাঙ্গামাটি", dist: "৩১৬ কি.মি.", loc: "পার্বত্য অঞ্চলে ৩১৬ কি.মি.", police: "০১৭১৩-৩৭৪৯০০ / ৯৯৯", fire: "০১৭১৩-৩৭৪৯০১ / ৯৯৯", hospital: "রাঙ্গামাটি জেনারেল হাসপাতাল" },
+            { name: "বান্দরবান", dist: "৩২২ কি.মি.", loc: "পাহাড়ি জনপদ ৩২২ কি.মি.", police: "০১৭১৩-৩৭৫০০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫০০১ / ৯৯৯", hospital: "বান্দরবান সদর হাসপাতাল" },
+            { name: "খাগড়াছড়ি", dist: "২৭১ কি.মি.", loc: "পার্বত্য জেলা ২৭১ কি.মি.", police: "০১৭১৩-৩৭৫১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫১০১ / ৯৯৯", hospital: "খাগড়াছড়ি আধুনিক সদর হাসপাতাল" },
+            { name: "নোয়াখালী", dist: "১৭৫ কি.মি.", loc: "দক্ষিণ-পূর্ব অঞ্চলে ১৭৫ কি.মি.", police: "০১৭১৩-৩৭৫২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫২০১ / ৯৯৯", hospital: "২৫০ শয্যা জেনারেল হাসপাতাল, নোয়াখালী" },
+            { name: "লক্ষ্মীপুর", dist: "১৬০ কি.মি.", loc: "মেঘনা নদীর তীরে ১৬০ কি.মি.", police: "০১৭১৩-৩৭৫৩০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৩০১ / ৯৯৯", hospital: "লক্ষ্মীপুর সদর হাসপাতাল" },
+            { name: "ফেনী", dist: "১৫৫ কি.মি.", loc: "ঢাকা-চট্টগ্রাম মহাসড়কের পাশে ১৫৫ কি.মি.", police: "০১৭১৩-৩৭৫৪০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৪০১ / ৯৯৯", hospital: "২৫০ শয্যা জেনারেল হাসপাতাল, ফেনী" },
+            { name: "কুমিল্লা", dist: "১০০ কি.মি.", loc: "পূর্বাঞ্চলীয় বানিজ্যিক কেন্দ্র ১০০ কি.মি.", police: "০১৭১৩-৩৭৫৫০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৫০১ / ৯৯৯", hospital: "কুমিল্লা মেডিকেল কলেজ হাসপাতাল" },
+            { name: "ব্রাহ্মণবাড়িয়া", dist: "১১০ কি.মি.", loc: "সীমান্তবর্তী জনপদ ১১০ কি.মি.", police: "০১৭১৩-৩৭৫৬০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৬০১ / ৯৯৯", hospital: "ব্রাহ্মণবাড়িয়া ২৫০ শয্যা জেনারেল হাসপাতাল" },
+            { name: "চাঁদপুর", dist: "১১০ কি.মি.", loc: "পদ্মা-মেঘনা মোহনায় ১১০ কি.মি.", police: "০১৭১৩-৩৭৫৭০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৭০১ / ৯৯৯", hospital: "চাঁদপুর ২৫০ শয্যা জেনারেল হাসপাতাল" },
+            { name: "সিলেট", dist: "২৩৬ কি.মি.", loc: "উত্তর-পূর্বাঞ্চলীয় পাহাড়ি ও চা বাগান অঞ্চল ২৩৬ কি.মি.", police: "০১৭১৩-৩৭৫৮০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৮০১ / ৯৯৯", hospital: "এম.এ.জি. ওসমানী মেডিকেল কলেজ হাসপাতাল, সিলেট" },
+            { name: "মৌলভীবাজার", dist: "২০৬ কি.মি.", loc: "চা পাতার জেলা ২০৬ কি.মি.", police: "০১৭১৩-৩৭৫৯০০ / ৯৯৯", fire: "০১৭১৩-৩৭৫৯০১ / ৯৯৯", hospital: "মৌলভীবাজার ২৫০ শয্যা হাসপাতাল" },
+            { name: "হবিগঞ্জ", dist: "১৬৭ কি.মি.", loc: "উত্তরাঞ্চলীয় সংযোগস্থল ১৬৭ কি.মি.", police: "০১৭১৩-৩৭৬০০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬০০১ / ৯৯৯", hospital: "হবিগঞ্জ ২৫০ শয্যা আধুনিক জেলা হাসপাতাল" },
+            { name: "সুনামগঞ্জ", dist: "২৯০ কি.মি.", loc: "হাওড় অঞ্চল ২৯০ কি.মি.", police: "০১৭১৩-৩৭৬১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬১০১ / ৯৯৯", hospital: "সুনামগঞ্জ সদর হাসপাতাল" },
+            { name: "রাজশাহী", dist: "২৪৪ কি.মি.", loc: "উত্তর-পশ্চিমাঞ্চলীয় পদ্মা তীরের জেলা ২৪৪ কি.মি.", police: "০১৭১৩-৩৭৬২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬২০১ / ৯৯৯", hospital: "রাজশাহী মেডিকেল কলেজ হাসপাতাল" },
+            { name: "বগুড়া", dist: "১৯৭ কি.মি.", loc: "উত্তরাঞ্চলের প্রবেশদ্বার ১৯৭ কি.মি.", police: "০১৭১৩-৩৭৬৩০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৩০১ / ৯৯৯", hospital: "শহীদ জিয়াউর রহমান মেডিকেল কলেজ হাসপাতাল, বগুড়া" },
+            { name: "পাবনা", dist: "১৬০ কি.মি.", loc: "পাকশী ও হার্ডিঞ্জ ব্রিজ সংলগ্ন ১৬০ কি.মি.", police: "০১৭১৩-৩৭৬৪০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৪০১ / ৯৯৯", hospital: "পাবনা জেনারেল হাসপাতাল" },
+            { name: "সিরাজগঞ্জ", dist: "১২৮ কি.মি.", loc: "যমুনা সেতুর পশ্চিম প্রান্তে ১২৮ কি.মি.", police: "০১৭১৩-৩৭৬৫০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৫০১ / ৯৯৯", hospital: "শহীদ এম. মনসুর আলী মেডিকেল কলেজ হাসপাতাল, সিরাজগঞ্জ" },
+            { name: "নাটোর", dist: "২২০ কি.মি.", loc: "উত্তরাঞ্চলের ঐতিহাসিক জেলা ২২০ কি.মি.", police: "০১৭১৩-৩৭৬৬০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৬০১ / ৯৯৯", hospital: "নাটোর আধুনিক সদর হাসপাতাল" },
+            { name: "নওগাঁ", dist: "২৫০ কি.মি.", loc: "পাহাড়পুর সংলগ্ন ২৫০ কি.মি.", police: "০১৭১৩-৩৭৬৭০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৭০১ / ৯৯৯", hospital: "নওগাঁ সদর হাসপাতাল" },
+            { name: "চাঁপাইনবাবগঞ্জ", dist: "২৯৮ কি.মি.", loc: "সর্বপশ্চিম সীমানায় ২৯৮ কি.মি.", police: "০১৭১৩-৩৭৬৮০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৮০১ / ৯৯৯", hospital: "চাঁপাইনবাবগঞ্জ ২৫০ শয্যা জেলা হাসপাতাল" },
+            { name: "জয়পুরহাট", dist: "২৭০ কি.মি.", loc: "উত্তরাঞ্চলে ২৭০ কি.মি.", police: "০১৭১৩-৩৭৬৯০০ / ৯৯৯", fire: "০১৭১৩-৩৭৬৯০১ / ৯৯৯", hospital: "জয়পুরহাট আধুনিক জেলা হাসপাতাল" },
+            { name: "খুলনা", dist: "২১৭ কি.মি.", loc: "দক্ষিণ-পশ্চিমাঞ্চলীয় বিভাগীয় শহর ২১৭ কি.মি.", police: "০১৭১৩-৩৭৭০০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭০০১ / ৯৯৯", hospital: "খুলনা মেডিকেল কলেজ হাসপাতাল" },
+            { name: "যশোর", dist: "১৬৫ কি.মি.", loc: "বেনাপোল সীমান্ত সংলগ্ন ১৬৫ কি.মি.", police: "০১৭১৩-৩৭৭১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭১০১ / ৯৯৯", hospital: "যশোর ২৫০ শয্যা জেনারেল হাসপাতাল" },
+            { name: "সাতক্ষীরা", dist: "২৫০ কি.মি.", loc: "সুন্দরবন সংলগ্ন ২৫০ কি.মি.", police: "০১৭১৩-৩৭৭২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭২০১ / ৯৯৯", hospital: "সাতক্ষীরা সদর হাসপাতাল" },
+            { name: "বাগেরহাট", dist: "২২০ কি.মি.", loc: "ষাট গম্বুজ মসজিদ সংলগ্ন ২২০ কি.মি.", police: "০১৭১৩-৩৭৭৩০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৩০১ / ৯৯৯", hospital: "বাগেরহাট ২৫০ শয্যা জেলা হাসপাতাল" },
+            { name: "চুয়াডাঙ্গা", dist: "২২৫ কি.মি.", loc: "পশ্চিম সীমান্ত জেলা ২২৫ কি.মি.", police: "০১৭১৩-৩৭৭৪০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৪০১ / ৯৯৯", hospital: "চুয়াডাঙ্গা সদর হাসপাতাল" },
+            { name: "মেহেরপুর", dist: "২৬০ কি.মি.", loc: "মুজিবনগর সংলগ্ন ২৬০ কি.মি.", police: "০১৭১৩-৩৭৭৫০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৫০১ / ৯৯৯", hospital: "মেহেরপুর জেনারেল হাসপাতাল" },
+            { name: "নড়াইল", dist: "১৮৫ কি.মি.", loc: "চিত্রা নদীর তীরে ১৮৫ কি.মি.", police: "০১৭১৩-৩৭৭৬০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৬০১ / ৯৯৯", hospital: "নড়াইল সদর হাসপাতাল" },
+            { name: "মাগুরা", dist: "১৭০ কি.মি.", loc: "দক্ষিণ-পশ্চিমাঞ্চলে ১৭০ কি.মি.", police: "০১৭১৩-৩৭৭৭০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৭০১ / ৯৯৯", hospital: "মাগুরা ২৫০ শয্যা সদর হাসপাতাল" },
+            { name: "ঝিনাইদহ", dist: "১৮০ কি.মি.", loc: "পশ্চিমাঞ্চলে ১৮০ কি.মি.", police: "০১৭১৩-৩৭৭৮০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৮০১ / ৯৯৯", hospital: "ঝিনাইদহ সদর হাসপাতাল" },
+            { name: "বরিশাল", dist: "২৫৫ কি.মি.", loc: "ধান-নদী-খালের শস্যক্ষেত্র ২৫৫ কি.মি.", police: "০১৭১৩-৩৭৭৯০০ / ৯৯৯", fire: "০১৭১৩-৩৭৭৯০১ / ৯৯৯", hospital: "শের-ই-বাংলা মেডিকেল কলেজ হাসপাতাল, বরিশাল" },
+            { name: "পটুয়াখালী", dist: "২৯০ কি.মি.", loc: "সাগরকন্যা কুয়াকাটা সংলগ্ন ২৯০ কি.মি.", police: "০১৭১৩-৩৭৮০০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮০০১ / ৯৯৯", hospital: "পটুয়াখালী ২৫০ শয্যা মেডিকেল কলেজ হাসপাতাল" },
+            { name: "ভোলা", dist: "৩০০ কি.মি.", loc: "সবচেয়ে বড় দ্বীপ জেলা ৩০০ কি.মি.", police: "০১৭১৩-৩৭৮১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮১০১ / ৯৯৯", hospital: "ভোলা সদর হাসপাতাল" },
+            { name: "পিরোজপুর", dist: "২৩০ কি.মি.", loc: "দক্ষিণাঞ্চলে ২৩০ কি.মি.", police: "০১৭১৩-৩৭৮২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮২০১ / ৯৯৯", hospital: "পিরোজপুর জেলা হাসপাতাল" },
+            { name: "বরগুনা", dist: "৩১০ কি.মি.", loc: "দক্ষিণ উপকূলে ৩১০ কি.মি.", police: "০১৭১৩-৩৭৮৩০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৩০১ / ৯৯৯", hospital: "বরগুনা জেনারেল হাসপাতাল" },
+            { name: "ঝালকাঠি", dist: "২৪০ কি.মি.", loc: "সুগন্ধা নদীর তীরে ২৪০ কি.মি.", police: "০১৭১৩-৩৭৮৪০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৪০১ / ৯৯৯", hospital: "ঝালকাঠি সদর হাসপাতাল" },
+            { name: "রংপুর", dist: "৩০০ কি.মি.", loc: "উত্তরাঞ্চলীয় বিভাগীয় শহর ৩০০ কি.মি.", police: "০১৭১৩-৩৭৮৫০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৫০১ / ৯৯৯", hospital: "রংপুর মেডিকেল কলেজ হাসপাতাল" },
+            { name: "দিনাজপুর", dist: "৩৫০ কি.মি.", loc: "কান্তজী মন্দির সংলগ্ন ৩৫০ কি.মি.", police: "০১৭১৩-৩৭৮৬০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৬০১ / ৯৯৯", hospital: "এম. আব্দুর রহিম মেডিকেল কলেজ হাসপাতাল, দিনাজপুর" },
+            { name: "গাইবান্ধা", dist: "২৭০ কি.মি.", loc: "তিস্তা নদী সংলগ্ন ২৭০ কি.মি.", police: "০১৭১৩-৩৭৮৭০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৭০১ / ৯৯৯", hospital: "গাইবান্ধা জেলা হাসপাতাল" },
+            { name: "কুড়িগ্রাম", dist: "৩৪০ কি.মি.", loc: "উত্তর সীমান্ত জেলা ৩৪০ কি.মি.", police: "০১৭১৩-৩৭৮৮০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৮০১ / ৯৯৯", hospital: "কুড়িগ্রাম জেনারেল হাসপাতাল" },
+            { name: "লালমনিরহাট", dist: "৩৩০ কি.মি.", loc: "তীনবিঘা করিডোর সংলগ্ন ৩৩০ কি.মি.", police: "০১৭১৩-৩৭৮৯০০ / ৯৯৯", fire: "০১৭১৩-৩৭৮৯০১ / ৯৯৯", hospital: "লালমনিরহাট সদর হাসপাতাল" },
+            { name: "নীলফামারী", dist: "৩৪০ কি.মি.", loc: "তিস্তা ব্যারাজ সংলগ্ন ৩৪০ কি.মি.", police: "০১৭১৩-৩৭৯০০০ / ৯৯৯", fire: "০১৭১৩-৩৭৯০০১ / ৯৯৯", hospital: "নীলফামারী জেনারেল হাসপাতাল" },
+            { name: "পঞ্চগড়", dist: "৩৮০ কি.মি.", loc: "তেঁতুলিয়া ও কাঞ্চনজঙ্ঘা দৃশ্যমান এলাকা ৩৮০ কি.মি.", police: "০১৭১৩-৩৭৯১০০ / ৯৯৯", fire: "০১৭১৩-৩৭৯১০১ / ৯৯৯", hospital: "পঞ্চগড় আধুনিক সদর হাসপাতাল" },
+            { name: "ঠাকুরগাঁও", dist: "৩৬৫ কি.মি.", loc: "উত্তর-পশ্চিম সীমান্তে ৩৬৫ কি.মি.", police: "০১৭১৩-৩৭৯২০০ / ৯৯৯", fire: "০১৭১৩-৩৭৯২০১ / ৯৯৯", hospital: "ঠাকুরগাঁও আধুনিক সদর হাসপাতাল" }
+        ];
+
         const POLICE_DATA = [
-            { name: "জাতীয় জরুরী সেবা", phone: "999" },
-            { name: "ডিআইজি হাইওয়ে পুলিশ কন্ট্রোল", phone: "01320-000001" },
-            { name: "এসপি হাইওয়ে (পূর্বঞ্চল, ঢাকা)", phone: "01713-333444" },
-            { name: "ঢাকা মেট্রোপলিটন পুলিশ কন্ট্রোল", phone: "02-223388111" },
-            { name: "টাঙ্গাইল জেলা পুলিশ কন্ট্রোল রুম", phone: "01712-555666" }
+            { name: "জাতীয় জরুরী পুলিশ সেবা (সারা বাংলাদেশ)", phone: "999" },
+            { name: "হাইওয়ে পুলিশ কন্ট্রোল রুম (সারা দেশ)", phone: "01320-000001" },
+            ...DISTRICTS_DATA.map(d => ({ name: `${d.name} জেলা পুলিশ কন্ট্রোল`, phone: d.police }))
         ];
 
         const FIRE_DATA = [
+            { name: "ফায়ার সার্ভিস জাতীয় জরুরী সেবা (সারা দেশ)", phone: "999" },
             { name: "ফায়ার সার্ভিস হেডকোয়ার্টার কন্ট্রোল", phone: "02-223355555" },
-            { name: "জরুরী রেসকিউ হটলাইন", phone: "999" },
-            { name: "টাঙ্গাইল ফায়ার স্টেশন", phone: "01711-223344" },
-            { name: "ঢাকা সদরঘাট ফায়ার স্টেশন", phone: "02-9555555" }
+            ...DISTRICTS_DATA.map(d => ({ name: `${d.name} ফায়ার সার্ভিস স্টেশন`, phone: d.fire }))
         ];
 
         const HOSPITAL_DATA = [
-            { name: "ঢাকা মেডিকেল কলেজ হাসপাতাল", phone: "02-55165088" },
-            { name: "টাঙ্গাইল জেনারেল হাসপাতাল", phone: "01700-000000" },
-            { name: "জাতীয় অর্থোপেডিক (পঙ্গু) হাসপাতাল", phone: "02-9112555" }
-        ];
-
-        const DISTRICTS_DATA = [
-            { name: "টাঙ্গাইল", dist: "৯৮ কি.মি.", loc: "ঢাকা থেকে উত্তর দিকে ৯৮ কি.মি. দূরে অবস্থিত।" },
-            { name: "গাজীপুর", dist: "৩৭ কি.মি.", loc: "ঢাকা সংলগ্ন উত্তর দিকে ৩৭ কি.মি." },
-            { name: "নারায়ণগঞ্জ", dist: "১৭ কি.মি.", loc: "ঢাকার দক্ষিণ-পূর্বে ১৭ কি.মি." },
-            { name: "মুন্সীগঞ্জ", dist: "২৭ কি.মি.", loc: "ঢাকার দক্ষিণ দিকে ২৭ কি.মি." },
-            { name: "মানিকগঞ্জ", dist: "৬৩ কি.মি.", loc: "ঢাকার পশ্চিমে ৬৩ কি.মি." },
-            { name: "নরসিংদী", dist: "৫০ কি.মি.", loc: "ঢাকার উত্তর-পূর্বে ৫০ কি.মি." },
-            { name: "ফরিদপুর", dist: "১৪৫ কি.মি.", loc: "পদ্মা নদীর দক্ষিণ পাড়ে ১৪৫ কি.মি." },
-            { name: "মাদারীপুর", dist: "১৩২ কি.মি.", loc: "দক্ষিণ অঞ্চলে ১৩২ কি.মি." },
-            { name: "শরীয়তপুর", dist: "১২০ কি.মি.", loc: "পদ্মা সেতুর দক্ষিণ পাড়ে ১২০ কি.মি." },
-            { name: "রাজবাড়ী", dist: "১৩৫ কি.মি.", loc: "পদ্মা তীরের পশ্চিম অঞ্চলে ১৩৫ কি.মি." },
-            { name: "গোপালগঞ্জ", dist: "১৬০ কি.মি.", loc: "দক্ষিণ-পশ্চিমাঞ্চলে ১৬০ কি.মি." },
-            { name: "কিশোরগঞ্জ", dist: "১১৪ কি.মি.", loc: "উত্তর-পূর্বাঞ্চলে ১১৪ কি.মি." },
-            { name: "ময়মনসিংহ", dist: "১২০ কি.মি.", loc: "ব্রহ্মপুত্র নদের তীরে ১২০ কি.মি." },
-            { name: "নেত্রকোণা", dist: "১৬০ কি.মি.", loc: "উত্তরাঞ্চলে ১৬০ কি.মি." },
-            { name: "শেরপুর", dist: "১৮০ কি.মি.", loc: "সীমান্তবর্তী পাহাড়ি এলাকায় ১৮০ কি.মি." },
-            { name: "জামালপুর", dist: "১৪০ কি.মি.", loc: "যমুনা নদীর পূর্ব তীরে ১৪০ কি.মি." },
-            { name: "চট্টগ্রাম", dist: "২৪২ কি.মি.", loc: "দক্ষিণ-পূর্ব উপকূলীয় বন্দরনগরী ২৪২ কি.মি." },
-            { name: "কক্সবাজার", dist: "৩৯৫ কি.মি.", loc: "দক্ষিণ প্রান্তে সমুদ্র সৈকত সংলগ্ন ৩৯৫ কি.মি." },
-            { name: "রাঙ্গামাটি", dist: "৩১৬ কি.মি.", loc: "পার্বত্য অঞ্চলে ৩১৬ কি.মি." },
-            { name: "বান্দরবান", dist: "৩২২ কি.মি.", loc: "পাহাড়ি জনপদ ৩২২ কি.মি." },
-            { name: "খাগড়াছড়ি", dist: "২৭১ কি.মি.", loc: "পার্বত্য জেলা ২৭১ কি.মি." },
-            { name: "নোয়াখালী", dist: "১৭৫ কি.মি.", loc: "দক্ষিণ-পূর্ব অঞ্চলে ১৭৫ কি.মি." },
-            { name: "লক্ষ্মীপুর", dist: "১৬০ কি.মি.", loc: "মেঘনা নদীর তীরে ১৬০ কি.মি." },
-            { name: "ফেনী", dist: "১৫৫ কি.মি.", loc: "ঢাকা-চট্টগ্রাম মহাসড়কের পাশে ১৫৫ কি.মি." },
-            { name: "কুমিল্লা", dist: "১০০ কি.মি.", loc: "পূর্বাঞ্চলীয় বানিজ্যিক কেন্দ্র ১০০ কি.মি." },
-            { name: "ব্রাহ্মণবাড়িয়া", dist: "১১০ কি.মি.", loc: "সীমান্তবর্তী জনপদ ১১০ কি.মি." },
-            { name: "চাঁদপুর", dist: "১১০ কি.মি.", loc: "পদ্মা-মেঘনা মোহনায় ১১০ কি.মি." },
-            { name: "সিলেট", dist: "২৩৬ কি.মি.", loc: "উত্তর-পূর্বাঞ্চলীয় পাহাড়ি ও চা বাগান অঞ্চল ২৩৬ কি.মি." },
-            { name: "মৌলভীবাজার", dist: "২০৬ কি.মি.", loc: "চা পাতার জেলা ২০৬ কি.মি." },
-            { name: "হবিগঞ্জ", dist: "১৬৭ কি.মি.", loc: "উত্তরাঞ্চলীয় সংযোগস্থল ১৬৭ কি.মি." },
-            { name: "সুনামগঞ্জ", dist: "২৯০ কি.মি.", loc: "হাওড় অঞ্চল ২৯০ কি.মি." },
-            { name: "রাজশাহী", dist: "২৪৪ কি.মি.", loc: "উত্তর-পশ্চিমাঞ্চলীয় পদ্মা তীরের জেলা ২৪৪ কি.মি." },
-            { name: "বগুড়া", dist: "১৯৭ কি.মি.", loc: "উত্তরাঞ্চলের প্রবেশদ্বার ১৯৭ কি.মি." },
-            { name: "পাবনা", dist: "১৬০ কি.মি.", loc: "পাকশী ও হার্ডিঞ্জ ব্রিজ সংলগ্ন ১৬০ কি.মি." },
-            { name: "সিরাজগঞ্জ", dist: "১২৮ কি.মি.", loc: "যমুনা সেতুর পশ্চিম প্রান্তে ১২৮ কি.মি." },
-            { name: "নাটোর", dist: "২২০ কি.মি.", loc: "উত্তরাঞ্চলের ঐতিহাসিক জেলা ২২০ কি.মি." },
-            { name: "নওগাঁ", dist: "২৫০ কি.মি.", loc: "পাহাড়পুর সংলগ্ন ২৫০ কি.মি." },
-            { name: "চাঁপাইনবাবগঞ্জ", dist: "২৯৮ কি.মি.", loc: "সর্বপশ্চিম সীমানায় ২৯৮ কি.মি." },
-            { name: "জয়পুরহাট", dist: "২৭০ কি.মি.", loc: "উত্তরাঞ্চলে ২৭০ কি.মি." },
-            { name: "খুলনা", dist: "২১৭ কি.মি.", loc: "দক্ষিণ-পশ্চিমাঞ্চলীয় বিভাগীয় শহর ২১৭ কি.মি." },
-            { name: "যশোর", dist: "১৬৫ কি.মি.", loc: "বেনাপোল সীমান্ত সংলগ্ন ১৬৫ কি.মি." },
-            { name: "সাতক্ষীরা", dist: "২৫০ কি.মি.", loc: "সুন্দরবন সংলগ্ন ২৫০ কি.মি." },
-            { name: "বাগেরহাট", dist: "২২০ কি.মি.", loc: "ষাট গম্বুজ মসজিদ সংলগ্ন ২২০ কি.মি." },
-            { name: "চুয়াডাঙ্গা", dist: "২২৫ কি.মি.", loc: "পশ্চিম সীমান্ত জেলা ২২৫ কি.মি." },
-            { name: "মেহেরপুর", dist: "২৬০ কি.মি.", loc: "মুজিবনগর সংলগ্ন ২৬০ কি.মি." },
-            { name: "নড়াইল", dist: "১৮৫ কি.মি.", loc: "চিত্রা নদীর তীরে ১৮৫ কি.মি." },
-            { name: "মাগুরা", dist: "১৭০ কি.মি.", loc: "দক্ষিণ-পশ্চিমাঞ্চলে ১৭০ কি.মি." },
-            { name: "ঝিনাইদহ", dist: "১৮০ কি.মি.", loc: "পশ্চিমাঞ্চলে ১৮০ কি.মি." },
-            { name: "বরিশাল", dist: "২৫৫ কি.মি.", loc: "ধান-নদী-খালের শস্যক্ষেত্র ২৫৫ কি.মি." },
-            { name: "পটুয়াখালী", dist: "২৯০ কি.মি.", loc: "সাগরকন্যা কুয়াকাটা সংলগ্ন ২৯০ কি.মি." },
-            { name: "ভোলা", dist: "৩০০ কি.মি.", loc: "সবচেয়ে বড় দ্বীপ জেলা ৩০০ কি.মি." },
-            { name: "পিরোজপুর", dist: "২৩০ কি.মি.", loc: "দক্ষিণাঞ্চলে ২৩০ কি.মি." },
-            { name: "বরগুনা", dist: "৩১০ কি.মি.", loc: "দক্ষিণ উপকূলে ৩১০ কি.মি." },
-            { name: "ঝালকাঠি", dist: "২৪০ কি.মি.", loc: "সুগন্ধা নদীর তীরে ২৪০ কি.মি." },
-            { name: "রংপুর", dist: "৩০০ কি.মি.", loc: "উত্তরাঞ্চলীয় বিভাগীয় শহর ৩০০ কি.মি." },
-            { name: "দিনাজপুর", dist: "৩৫০ কি.মি.", loc: "কান্তজী মন্দির সংলগ্ন ৩৫০ কি.মি." },
-            { name: "গাইবান্ধা", dist: "২৭০ কি.মি.", loc: "তিস্তা নদী সংলগ্ন ২৭০ কি.মি." },
-            { name: "কুড়িগ্রাম", dist: "৩৪০ কি.মি.", loc: "উত্তর সীমান্ত জেলা ৩৪০ কি.মি." },
-            { name: "লালমনিরহাট", dist: "৩৩০ কি.মি.", loc: "তীনবিঘা করিডোর সংলগ্ন ৩৩০ কি.মি." },
-            { name: "নীলফামারী", dist: "৩৪০ কি.মি.", loc: "তিস্তা ব্যারাজ সংলগ্ন ৩৪০ কি.মি." },
-            { name: "পঞ্চগড়", dist: "৩৮০ কি.মি.", loc: "তেঁতুলিয়া ও কাঞ্চনজঙ্ঘা দৃশ্যমান এলাকা ৩৮০ কি.মি." },
-            { name: "ঠাকুরগাঁও", dist: "৩৬৫ কি.মি.", loc: "উত্তর-পশ্চিম সীমান্তে ৩৬৫ কি.মি." }
+            { name: "জাতীয় জরুরী স্বাস্থ্য সেবা / অ্যাম্বুলেন্স", phone: "999" },
+            ...DISTRICTS_DATA.map(d => ({ name: `${d.name} — ${d.hospital}`, phone: "999" }))
         ];
 
         let currentUser = JSON.parse(localStorage.getItem('trip_current_user')) || null;
@@ -797,6 +870,7 @@
         let mediaStream = null;
         let activeCameraTarget = 'loan';
         let uploadedDocs = { loanNid: "", loanLicense: "", rechNid: "" };
+        let currentContactTab = 'dist';
 
         window.onload = function() {
             const tripDateInput = document.getElementById('tripDate');
@@ -827,6 +901,86 @@
                 }
             });
         };
+
+        function getFlexiloadStageInfo(userPhone) {
+            const userTripsCount = tripsDB.filter(t => t.userPhone === userPhone).length;
+            const settledRechargesCount = rechargesDB.filter(r =>
+                r.userPhone === userPhone && (r.status === 'completed' || r.status === 'paid')
+            ).length;
+
+            let maxAllowedAmount = 100;
+            let stageName = "১ম ধাপ (সর্বোচ্চ ১০০ টাকা)";
+            if (settledRechargesCount === 1) {
+                maxAllowedAmount = 200;
+                stageName = "২য় ধাপ (সর্বোচ্চ ২০০ টাকা)";
+            } else if (settledRechargesCount >= 2) {
+                maxAllowedAmount = 300;
+                stageName = "৩য় ধাপ ও পরবর্তীতে (সর্বোচ্চ ৩০০ টাকা)";
+            }
+
+            return {
+                hasTrip: userTripsCount >= 1,
+                tripCount: userTripsCount,
+                settledCount: settledRechargesCount,
+                maxAllowedAmount,
+                stageName
+            };
+        }
+
+        function updateFlexiloadEligibilityUI() {
+            if (!currentUser) return;
+            const noticeEl = document.getElementById('flexiloadEligibilityNotice');
+            const labelEl = document.getElementById('rechAmountLabel');
+            const inputEl = document.getElementById('rechAmount');
+            const submitBtn = document.getElementById('rechargeSubmitBtn');
+            if (!noticeEl || !labelEl || !inputEl || !submitBtn) return;
+
+            const info = getFlexiloadStageInfo(currentUser.phone);
+            const activeRech = rechargesDB.find(r =>
+                r.userPhone === currentUser.phone && r.status !== 'completed' && r.status !== 'paid' && r.status !== 'rejected'
+            );
+
+            if (!info.hasTrip) {
+                noticeEl.className = "bg-red-50 border border-red-400 p-2.5 rounded text-red-700 font-bold text-[11px]";
+                noticeEl.innerHTML = `⚠️ আগে ১টি হলেও ট্রিপ এন্ট্রি দিয়ে আসেন, তারপরে ফ্লেক্সিলোডের আবেদন করতে পারবেন।`;
+                inputEl.disabled = true;
+                submitBtn.disabled = true;
+                submitBtn.className = "w-full bg-gray-400 text-white font-bold py-2.5 rounded cursor-not-allowed";
+                return;
+            }
+
+            if (activeRech) {
+                noticeEl.className = "bg-amber-50 border border-amber-400 p-2.5 rounded text-amber-900 font-bold text-[11px]";
+                noticeEl.innerHTML = `⚠️ আপনার একটি ফ্লেক্সিলোড চালু আছে (৳${activeRech.amount})। পরিশোধ ও এডমিন পেইড করার আগে আরেকটি আবেদন করতে পারবেন না। বর্তমান ধাপ: ${info.stageName}`;
+                inputEl.disabled = true;
+                submitBtn.disabled = true;
+                submitBtn.className = "w-full bg-gray-400 text-white font-bold py-2.5 rounded cursor-not-allowed";
+                return;
+            }
+
+            inputEl.disabled = false;
+            inputEl.max = info.maxAllowedAmount;
+            submitBtn.disabled = false;
+            submitBtn.className = "w-full bg-blue-700 text-white font-bold py-2.5 rounded shadow hover:bg-blue-800";
+            labelEl.innerText = `টাকার পরিমাণ (১০ - ${info.maxAllowedAmount} টাকা):`;
+            noticeEl.className = "bg-emerald-50 border border-emerald-300 p-2.5 rounded text-emerald-900 font-bold text-[11px]";
+            noticeEl.innerHTML = `✓ ট্রিপ এন্ট্রি আছে (${info.tripCount}টি) | আপনার বর্তমান সীমা: <strong>${info.stageName}</strong>`;
+        }
+
+        function openDocPreviewModal(src, title, filename) {
+            if (!src) return;
+            document.getElementById('docPreviewImg').src = src;
+            document.getElementById('docPreviewTitle').innerText = title || 'ডকুমেন্ট / ছবি প্রিভিউ';
+            const dlLink = document.getElementById('docDownloadLink');
+            dlLink.href = src;
+            dlLink.download = filename || 'document.jpg';
+            document.getElementById('docPreviewModal').classList.remove('hidden');
+        }
+
+        function closeDocPreviewModal() {
+            document.getElementById('docPreviewModal').classList.add('hidden');
+            document.getElementById('docPreviewImg').src = '';
+        }
 
         function getActiveCycleStartTime(userObj) {
             const now = new Date().getTime();
@@ -977,6 +1131,7 @@
                     document.getElementById('dashboardView').classList.remove('hidden');
                     renderCustomerInbox();
                     renderTrips();
+                    updateFlexiloadEligibilityUI();
                     renderCustomerRecharges();
                     renderCustomerLoanStatus();
                 } else if (viewName === 'admin' && currentUser && currentUser.phone === ADMIN_PHONE) {
@@ -987,7 +1142,7 @@
                     renderPartyDirectory();
                 } else if (viewName === 'contact') {
                     document.getElementById('contactView').classList.remove('hidden');
-                    showContactTab('dist');
+                    showContactTab(currentContactTab || 'dist');
                 } else if (viewName === 'map') {
                     document.getElementById('mapView').classList.remove('hidden');
                 } else {
@@ -1034,6 +1189,7 @@
             } else if(type === 'recharge') {
                 document.getElementById('subViewRecharge').classList.remove('hidden');
                 document.getElementById('mainTabRecharge').className = "w-1/3 py-2.5 font-bold text-blue-900 border-b-2 border-blue-900";
+                updateFlexiloadEligibilityUI();
                 renderCustomerRecharges();
             }
         }
@@ -1508,24 +1664,61 @@
                 repayTrxId: trxId,
                 status: 'repay_pending'
             }).then(() => {
-                alert('লোন পরিশোধের তথ্য জমা হয়েছে! এডমিন যাচাই করে ক্লিয়ার করে দেবেন।');
+                alert('লোন পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে! এডমিন যাচাই করে ওকে/পেইড করলে আপনি আবার আবেদন করতে পারবেন।');
                 closeRepayModal();
                 fetchAllFirebaseData(() => renderCustomerLoanStatus());
             });
         }
 
+        function openRechRepayModal(rechId, totalCost) {
+            document.getElementById('repayRechId').value = rechId;
+            document.getElementById('rechRepayAmountInfo').innerText = `মোট প্রদেয় টাকা: ৳${totalCost}`;
+            document.getElementById('rechRepayModal').classList.remove('hidden');
+        }
+
+        function closeRechRepayModal() {
+            document.getElementById('rechRepayModal').classList.add('hidden');
+        }
+
+        function submitRechargeRepayment(e) {
+            e.preventDefault();
+            const rechId = document.getElementById('repayRechId').value;
+            const method = document.getElementById('rechRepayMethod').value;
+            const trxId = document.getElementById('rechRepayTrxId').value.trim();
+
+            db.ref('recharges/' + rechId).update({
+                repayMethod: method,
+                repayTrxId: trxId,
+                repaySubmitted: true,
+                repayTime: new Date().toLocaleString()
+            }).then(() => {
+                alert('ফ্লেক্সিলোড পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে! এডমিন যাচাই করে পেইড করলে আপনি নতুন আবেদন করতে পারবেন।');
+                closeRechRepayModal();
+                fetchAllFirebaseData(() => {
+                    updateFlexiloadEligibilityUI();
+                    renderCustomerRecharges();
+                });
+            });
+        }
+
         function submitRechargeRequest(e) {
             e.preventDefault();
+
+            const stageInfo = getFlexiloadStageInfo(currentUser.phone);
+            if (!stageInfo.hasTrip) {
+                alert('⚠️ আগে ১টি হলেও ট্রিপ এন্ট্রি দিয়ে আসেন, তারপরে ফ্লেক্সিলোডের আবেদন করতে পারবেন।');
+                return;
+            }
             
-            const myReches = rechargesDB.filter(r => r.userPhone === currentUser.phone && r.status !== 'completed' && r.status !== 'rejected');
+            const myReches = rechargesDB.filter(r => r.userPhone === currentUser.phone && r.status !== 'completed' && r.status !== 'paid' && r.status !== 'rejected');
             if (myReches.length > 0) {
-                alert('⚠️ আপনার আগের ফ্লেক্সিলোড রিকোয়েস্ট এখনো সম্পন্ন বা ক্লিয়ার হয়নি। নতুন রিচার্জ নেওয়া যাবে না।');
+                alert('⚠️ আপনার একটি ফ্লেক্সিলোড চালু আছে! পরিশোধ ও এডমিন পেইড করার আগে আরেকটি আবেদন করতে পারবেন না।');
                 return;
             }
 
             const amount = parseFloat(document.getElementById('rechAmount').value) || 0;
-            if(amount < 10 || amount > 300) {
-                alert('ফ্লেক্সিলোড ১০ টাকা থেকে ৩০০ টাকার মধ্যে হতে হবে!');
+            if(amount < 10 || amount > stageInfo.maxAllowedAmount) {
+                alert(`আপনার বর্তমান ধাপ অনুযায়ী ফ্লেক্সিলোড ১০ টাকা থেকে ${stageInfo.maxAllowedAmount} টাকার মধ্যে হতে হবে!`);
                 return;
             }
 
@@ -1549,13 +1742,16 @@
             };
 
             db.ref('recharges/' + rechId).set(rechData).then(() => {
-                alert(`ফ্লেক্সিলোড রিকোয়েস্ট পাঠানো হয়েছে!\nরিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট খরচ: ৳${totalCost}\nবিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}`);
+                alert(`ফ্লেক্সিলোড রিকোয়েস্ট পাঠানো হয়েছে!\nরিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট খরচ: ৳${totalCost}\n৭ দিনের কাউন্টডাউন শুরু হয়েছে! পরিশোধের জন্য বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}`);
                 document.getElementById('rechargeForm').reset();
                 document.getElementById('rechFaceCapturedData').value = '';
                 document.getElementById('rechFaceStatusText').innerText = "ছবি তোলা হয়নি";
                 document.getElementById('rechNidName').innerText = "";
                 uploadedDocs.rechNid = "";
-                fetchAllFirebaseData(() => renderCustomerRecharges());
+                fetchAllFirebaseData(() => {
+                    updateFlexiloadEligibilityUI();
+                    renderCustomerRecharges();
+                });
             });
         }
 
@@ -1572,22 +1768,45 @@
             }
 
             const now = new Date().getTime();
+            const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
             myReches.forEach(r => {
-                const twentyMinMs = 20 * 60 * 1000;
-                const elapsed = now - (r.startTime || now);
-                
+                const startTs = Number(r.startTime || r.id || now);
+                const elapsed = Math.max(0, now - startTs);
+                const remMs = sevenDaysMs - elapsed;
+
                 let statusBadge = "";
-                if (r.status === 'pending_recharge') {
-                    if (elapsed < twentyMinMs) {
-                        const remMin = Math.ceil((twentyMinMs - elapsed) / (60 * 1000));
-                        statusBadge = `<span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-[10px] font-bold">প্রসেসিং (সময় বাকি: ${remMin} মিনিট)</span>`;
-                    } else {
-                        statusBadge = `<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-[10px] font-bold">কাউন্টডাউন শুরু (২০ মিনিট পার হয়েছে)</span>`;
-                    }
-                } else if (r.status === 'rejected') {
+                let counterLine = "";
+                let repaySection = "";
+
+                if (r.status === 'rejected') {
                     statusBadge = `<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-[10px] font-bold">রিজেক্টেড</span>`;
+                } else if (r.status === 'paid' || (r.status === 'completed' && r.paidTime)) {
+                    statusBadge = `<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-[10px] font-bold">পেইড / সম্পন্ন (Clear)</span>`;
+                    counterLine = `<p class="text-green-700 font-bold text-[10px] mt-0.5">✓ পরিশোধ সম্পন্ন হয়েছে (${r.paidTime || r.completedTime || ''})</p>`;
                 } else {
-                    statusBadge = `<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-[10px] font-bold">সম্পন্ন (Clear)</span>`;
+                    if (remMs > 0) {
+                        const remDays = Math.floor(remMs / (24 * 60 * 60 * 1000));
+                        const remHours = Math.floor((remMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
+                        const remMins = Math.floor((remMs % (60 * 60 * 1000)) / (60 * 1000));
+                        statusBadge = `<span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-[10px] font-bold">${r.status === 'completed' ? 'সক্রিয় (বকেয়া)' : 'প্রসেসিং / সক্রিয়'}</span>`;
+                        counterLine = `<p class="text-purple-800 font-bold text-[10px] mt-0.5"><i class="fa-solid fa-stopwatch"></i> ৭ দিনের কাউন্টডাউন বাকি: ${remDays} দিন ${remHours} ঘণ্টা ${remMins} মি.</p>`;
+                    } else {
+                        statusBadge = `<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-[10px] font-bold">৭ দিন শেষ / বকেয়া!</span>`;
+                        counterLine = `<p class="text-red-700 font-bold text-[10px] mt-0.5"><i class="fa-solid fa-stopwatch"></i> ৭ দিনের সময়সীমা পূর্ণ হয়েছে — দ্রুত পরিশোধ করুন!</p>`;
+                    }
+                }
+
+                if (r.status !== 'rejected' && r.status !== 'paid' && !(r.status === 'completed' && r.paidTime)) {
+                    if (r.repaySubmitted) {
+                        repaySection = `<p class="text-amber-800 font-bold text-[10px] mt-1 bg-amber-50 p-1.5 rounded border border-amber-200">💳 পরিশোধ TrxID পাঠানো হয়েছে: <strong>${r.repayTrxId || ''}</strong> (${r.repayMethod || ''}) — এডমিন যাচাই করে পেইড করবেন।</p>`;
+                    } else {
+                        repaySection = `
+                            <button type="button" onclick="openRechRepayModal(${r.id}, ${r.totalCost})" class="mt-1.5 bg-green-600 text-white px-2.5 py-1.5 rounded font-bold text-[10px] shadow hover:bg-green-700 w-full text-center">
+                                <i class="fa-solid fa-money-bill-wave"></i> পরিশোধ করুন ও ট্রানজেকশন নম্বর দিন (৳${r.totalCost})
+                            </button>
+                        `;
+                    }
                 }
 
                 const rechReasonHtml = (r.status === 'rejected')
@@ -1595,13 +1814,17 @@
                     : '';
 
                 container.innerHTML += `
-                    <div class="p-2 border rounded bg-gray-50 text-[11px] flex justify-between items-center">
-                        <div>
-                            <p class="font-bold text-blue-900">${r.operator}: ৳${r.amount} + চার্জ ৳${r.serviceCharge} = মোট ৳${r.totalCost} (${r.phone})</p>
-                            <p class="text-gray-500">অনুরোধের সময়: ${r.time} | বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}</p>
-                            ${rechReasonHtml}
+                    <div class="p-2 border rounded bg-gray-50 text-[11px] space-y-1">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <p class="font-bold text-blue-900">${r.operator}: ৳${r.amount} + চার্জ ৳${r.serviceCharge} = মোট ৳${r.totalCost} (${r.phone})</p>
+                                <p class="text-gray-500">অনুরোধের সময়: ${r.time} | বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}</p>
+                                ${counterLine}
+                                ${rechReasonHtml}
+                            </div>
+                            <div class="shrink-0">${statusBadge}</div>
                         </div>
-                        <div>${statusBadge}</div>
+                        ${repaySection}
                     </div>
                 `;
             });
@@ -1631,7 +1854,11 @@
             };
 
             db.ref('trips/' + tripId).set(tripData).then(() => {
-                fetchAllFirebaseData(() => { resetForm(); renderTrips(); });
+                fetchAllFirebaseData(() => {
+                    resetForm();
+                    renderTrips();
+                    updateFlexiloadEligibilityUI();
+                });
             });
         }
 
@@ -1704,7 +1931,10 @@
 
         function deleteTrip(id) {
             if (confirm('হিসাবটি মুছে ফেলতে চান?')) {
-                db.ref('trips/' + id).remove().then(() => fetchAllFirebaseData(() => renderTrips()));
+                db.ref('trips/' + id).remove().then(() => fetchAllFirebaseData(() => {
+                    renderTrips();
+                    updateFlexiloadEligibilityUI();
+                }));
             }
         }
 
@@ -1777,37 +2007,54 @@
         }
 
         function showContactTab(cat) {
+            currentContactTab = cat;
             const container = document.getElementById('contactTabContent');
             const searchBox = document.getElementById('districtSearchBox');
+            const searchInput = document.getElementById('distSearch');
             if(!container || !searchBox) return;
+
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
 
             if (cat === 'dist') {
                 searchBox.classList.remove('hidden');
-                renderDistrictList(DISTRICTS_DATA);
-            } else {
-                searchBox.classList.add('hidden');
-                let list = (cat === 'police') ? POLICE_DATA : (cat === 'fire' ? FIRE_DATA : HOSPITAL_DATA);
-                let title = (cat === 'police') ? 'জরুরী পুলিশ কন্টাক্ট' : (cat === 'fire' ? 'ফায়ার সার্ভিস স্টেশন' : 'জরুরী হাসপাতাল');
-                
-                container.innerHTML = `
-                    <h4 class="font-bold text-purple-900 border-b pb-1 mb-2">${title}</h4>
-                    <div class="space-y-1.5">
-                        ${list.map(item => `
-                            <div class="flex justify-between items-center border-b py-1.5">
-                                <span>${item.name}</span>
-                                <a href="tel:${item.phone}" class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded text-[11px]"><i class="fa-solid fa-phone"></i> ${item.phone}</a>
-                            </div>
-                        `).join('')}
-                    </div>
-                `;
+                const filtered = query ? DISTRICTS_DATA.filter(d => d.name.toLowerCase().includes(query) || d.hospital.toLowerCase().includes(query)) : DISTRICTS_DATA;
+                renderDistrictList(filtered);
+            } else if (cat === 'police') {
+                searchBox.classList.remove('hidden');
+                const filtered = query ? POLICE_DATA.filter(item => item.name.toLowerCase().includes(query) || item.phone.toLowerCase().includes(query)) : POLICE_DATA;
+                renderEmergencyList('সারা দেশের পুলিশ কন্ট্রোল ও জরুরী নম্বর', filtered);
+            } else if (cat === 'fire') {
+                searchBox.classList.remove('hidden');
+                const filtered = query ? FIRE_DATA.filter(item => item.name.toLowerCase().includes(query) || item.phone.toLowerCase().includes(query)) : FIRE_DATA;
+                renderEmergencyList('সারা দেশের ফায়ার সার্ভিস স্টেশন ও জরুরী নম্বর', filtered);
+            } else if (cat === 'hospital') {
+                searchBox.classList.remove('hidden');
+                const filtered = query ? HOSPITAL_DATA.filter(item => item.name.toLowerCase().includes(query)) : HOSPITAL_DATA;
+                renderEmergencyList('সারা দেশের জেলা হাসপাতাল ও মেডিকেল কলেজ', filtered);
             }
+        }
+
+        function renderEmergencyList(title, list) {
+            const container = document.getElementById('contactTabContent');
+            if(!container) return;
+            container.innerHTML = `
+                <h4 class="font-bold text-purple-900 border-b pb-1 mb-2">${title} (${list.length}টি)</h4>
+                <div class="space-y-1.5">
+                    ${list.map(item => `
+                        <div class="flex justify-between items-center border-b py-1.5 gap-2">
+                            <span class="text-[11px] font-semibold text-gray-800">${item.name}</span>
+                            <a href="tel:${item.phone.replace(/[^0-9]/g, '')}" class="bg-blue-600 text-white font-bold px-2.5 py-1 rounded text-[10px] shrink-0"><i class="fa-solid fa-phone"></i> ${item.phone}</a>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
         }
 
         function renderDistrictList(list) {
             const container = document.getElementById('contactTabContent');
             if(!container) return;
             container.innerHTML = `
-                <h4 class="font-bold text-purple-900 border-b pb-1 mb-2">ঢাকা থেকে ৬৪ জেলার দূরত্ব ও লোকেশন</h4>
+                <h4 class="font-bold text-purple-900 border-b pb-1 mb-2">ঢাকা থেকে ৬৪ জেলার দূরত্ব ও লোকেশন (${list.length}টি জেলা)</h4>
                 <ul class="space-y-2">
                     ${list.map(d => `
                         <li class="border-b pb-1.5 text-xs">
@@ -1816,6 +2063,8 @@
                                 <span class="text-purple-700">${d.dist}</span>
                             </div>
                             <p class="text-gray-500 text-[11px]">${d.loc}</p>
+                            <p class="text-[10px] text-gray-700 mt-0.5">পুলিশ: <strong>${d.police}</strong> | ফায়ার: <strong>${d.fire}</strong></p>
+                            <p class="text-[10px] text-green-800 font-semibold">হাসপাতাল: ${d.hospital}</p>
                         </li>
                     `).join('')}
                 </ul>
@@ -1823,9 +2072,7 @@
         }
 
         function filterDistricts() {
-            const query = document.getElementById('distSearch').value.trim().toLowerCase();
-            const filtered = DISTRICTS_DATA.filter(d => d.name.toLowerCase().includes(query));
-            renderDistrictList(filtered);
+            showContactTab(currentContactTab || 'dist');
         }
 
         function renderAdminPanel() {
@@ -1836,6 +2083,7 @@
                 const recordsBox = document.getElementById('adminRecordsBox');
                 const messagedBox = document.getElementById('adminMessagedRecipientsBox');
                 const allAppsBox = document.getElementById('adminAllApplicationsBox');
+                const completedBox = document.getElementById('adminCompletedBox');
                 const totalCarsBadge = document.getElementById('adminTotalCarsCount');
                 const unpaidBadge = document.getElementById('adminUnpaidCount');
                 const disbursedBadge = document.getElementById('adminDisbursedCount');
@@ -1862,7 +2110,7 @@
                 });
 
                 const disbursedLoans = loansDB.filter(l => l.status === 'approved' || l.status === 'paid');
-                const completedReches = rechargesDB.filter(r => r.status === 'completed');
+                const completedReches = rechargesDB.filter(r => r.status === 'completed' || r.status === 'paid');
                 const rejectedLoans = loansDB.filter(l => l.status === 'rejected');
                 const rejectedReches = rechargesDB.filter(r => r.status === 'rejected');
                 const overdueLoans = loansDB.filter(l => l.status === 'approved' && (now - (l.approvalTime || l.startTime || now)) > sevenDaysMs);
@@ -1889,43 +2137,60 @@
                     }
                 }
 
-                // 2. Single Box: All Loan & Flexiload Applications Combined
-                if (allAppsBox) {
-                    const combinedApps = [
-                        ...loansDB.map(l => ({
-                            kind: 'loan',
-                            id: l.id,
-                            applicant: `${l.name} (${l.phone})`,
-                            summary: `লোন: ৳${l.amount} + চার্জ ৳${l.serviceCharge} = মোট ৳${l.totalPayable} (${l.method})`,
-                            meta: `পরিবার: ${l.familyName} (${l.familyPhone}) | সময়: ${l.time}`,
-                            status: l.status,
-                            repayTrxId: l.repayTrxId,
-                            repayMethod: l.repayMethod,
-                            rejectReason: l.rejectReason,
-                            facePhoto: l.facePhoto,
-                            nidDoc: l.nidDoc,
-                            licenseDoc: l.licenseDoc
-                        })),
-                        ...rechargesDB.map(r => ({
+                const allMapped = [
+                    ...loansDB.map(l => ({
+                        kind: 'loan',
+                        id: l.id,
+                        applicant: `${l.name} (${l.phone})`,
+                        summary: `লোন: ৳${l.amount} + চার্জ ৳${l.serviceCharge} = মোট ৳${l.totalPayable} (${l.method})`,
+                        meta: `পরিবার: ${l.familyName} (${l.familyPhone}) | সময়: ${l.time}`,
+                        repayTrxId: l.repayTrxId,
+                        repayMethod: l.repayMethod,
+                        repaySubmitted: !!l.repayTrxId || l.status === 'repay_pending',
+                        status: l.status,
+                        rejectReason: l.rejectReason,
+                        paidTime: l.paidTime,
+                        completedTime: l.completedTime,
+                        facePhoto: l.facePhoto,
+                        nidDoc: l.nidDoc,
+                        licenseDoc: l.licenseDoc
+                    })),
+                    ...rechargesDB.map(r => {
+                        const isSettled = r.status === 'paid' || (r.status === 'completed' && !!r.paidTime);
+                        return {
                             kind: 'recharge',
                             id: r.id,
                             applicant: `${r.userName} (${r.userPhone})`,
                             summary: `ফ্লেক্সিলোড: ${r.operator} - ৳${r.amount} + চার্জ ৳${r.serviceCharge} = মোট ৳${r.totalCost} → ${r.phone}`,
                             meta: `সময়: ${r.time}`,
-                            status: r.status,
+                            repayTrxId: r.repayTrxId,
+                            repayMethod: r.repayMethod,
+                            repaySubmitted: !!r.repaySubmitted || !!r.repayTrxId,
+                            status: isSettled ? 'paid' : r.status,
+                            rawStatus: r.status,
                             rejectReason: r.rejectReason,
+                            paidTime: r.paidTime,
+                            completedTime: r.completedTime,
                             facePhoto: r.facePhoto,
                             nidDoc: r.nidDoc,
                             licenseDoc: ""
-                        }))
-                    ].sort((a, b) => Number(b.id) - Number(a.id));
+                        };
+                    })
+                ].sort((a, b) => Number(b.id) - Number(a.id));
 
-                    if (combinedApps.length === 0) {
-                        allAppsBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো লোন বা ফ্লেক্সিলোড আবেদন নেই।</p>`;
+                // Active / Pending Box (Excludes paid so it shrinks as soon as paid/completed)
+                const activeMapped = allMapped.filter(item => item.status !== 'paid');
+
+                if (allAppsBox) {
+                    if (activeMapped.length === 0) {
+                        allAppsBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো চলমান বা পেন্ডিং লোন/ফ্লেক্সিলোড আবেদন নেই।</p>`;
                     } else {
-                        allAppsBox.innerHTML = combinedApps.map(app => {
+                        allAppsBox.innerHTML = activeMapped.map(app => {
                             let badge = '';
                             let actions = '';
+                            const trxInfoLine = app.repaySubmitted
+                                ? `<p class="text-[10px] text-indigo-900 font-extrabold bg-indigo-50 p-1 rounded border border-indigo-200 mt-0.5">💳 পরিশোধ TrxID: <span class="text-red-700">${app.repayTrxId || 'নেই'}</span> (${app.repayMethod || ''})</p>`
+                                : '';
 
                             if (app.kind === 'loan') {
                                 if (app.status === 'pending_verification') {
@@ -1936,11 +2201,10 @@
                                     `;
                                 } else if (app.status === 'approved') {
                                     badge = `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">অনুমোদিত (বকেয়া)</span>`;
+                                    actions = `<button type="button" onclick="clearLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
                                 } else if (app.status === 'repay_pending') {
-                                    badge = `<span class="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded text-[10px] font-bold">পরিশোধ পেন্ডিং (${app.repayTrxId || ''})</span>`;
-                                    actions = `<button type="button" onclick="clearLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পরিশোধ নিশ্চিত</button>`;
-                                } else if (app.status === 'paid') {
-                                    badge = `<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold">পরিশোধ সম্পন্ন</span>`;
+                                    badge = `<span class="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded text-[10px] font-bold">পরিশোধ যাচাই করুন</span>`;
+                                    actions = `<button type="button" onclick="clearLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
                                 } else if (app.status === 'rejected') {
                                     badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
                                 }
@@ -1948,11 +2212,13 @@
                                 if (app.status === 'pending_recharge') {
                                     badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
                                     actions = `
-                                        <button type="button" onclick="approveRecharge(${app.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold">সম্পন্ন (Clear)</button>
+                                        <button type="button" onclick="markRechargeDone(${app.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিচার্জ দিন</button>
+                                        ${app.repaySubmitted ? `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>` : ''}
                                         <button type="button" onclick="rejectRecharge(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
                                     `;
                                 } else if (app.status === 'completed') {
-                                    badge = `<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold">সম্পন্ন</span>`;
+                                    badge = `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${app.repaySubmitted ? 'TrxID এসেছে (পেইড করুন)' : 'রিচার্জ দেওয়া হয়েছে'}</span>`;
+                                    actions = `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
                                 } else if (app.status === 'rejected') {
                                     badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
                                 }
@@ -1962,6 +2228,29 @@
                                 ? `<p class="text-[10px] text-red-700 font-bold mt-0.5">কারণ: ${app.rejectReason || 'উল্লেখ নেই'}</p>`
                                 : '';
 
+                            const docThumbs = `
+                                <div class="flex gap-2 flex-wrap pt-1 items-center">
+                                    ${app.facePhoto ? `
+                                        <div class="text-center">
+                                            <img src="${app.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${app.applicant}', 'face_${app.id}.jpg')" class="w-14 h-14 object-cover rounded border-2 border-purple-300 cursor-pointer hover:opacity-80" alt="Face">
+                                            <span class="text-[9px] text-purple-800 font-bold block">ফেস (ক্লিক)</span>
+                                        </div>
+                                    ` : ''}
+                                    ${app.nidDoc ? `
+                                        <div class="text-center">
+                                            <img src="${app.nidDoc}" onclick="openDocPreviewModal(this.src, 'এনআইডি ডকুমেন্ট - ${app.applicant}', 'nid_${app.id}.jpg')" class="w-14 h-14 object-cover rounded border-2 border-blue-300 cursor-pointer hover:opacity-80" alt="NID">
+                                            <span class="text-[9px] text-blue-800 font-bold block">NID (ক্লিক)</span>
+                                        </div>
+                                    ` : ''}
+                                    ${app.licenseDoc ? `
+                                        <div class="text-center">
+                                            <img src="${app.licenseDoc}" onclick="openDocPreviewModal(this.src, 'ড্রাইভিং লাইসেন্স - ${app.applicant}', 'license_${app.id}.jpg')" class="w-14 h-14 object-cover rounded border-2 border-amber-300 cursor-pointer hover:opacity-80" alt="License">
+                                            <span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স (ক্লিক)</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+
                             return `
                                 <div class="bg-white p-2 rounded border border-purple-100 space-y-1">
                                     <div class="flex justify-between items-start gap-2">
@@ -1969,21 +2258,41 @@
                                             <p class="font-bold text-gray-900">${app.kind === 'loan' ? '💳 লোন' : '📱 ফ্লেক্সিলোড'} — ${app.applicant}</p>
                                             <p class="text-purple-900 font-semibold">${app.summary}</p>
                                             <p class="text-[10px] text-gray-500">${app.meta}</p>
+                                            ${trxInfoLine}
                                             ${reasonLine}
                                         </div>
                                         <div class="text-right space-y-1 shrink-0">
                                             <div>${badge}</div>
-                                            <div class="flex gap-1 justify-end">${actions}</div>
+                                            <div class="flex gap-1 justify-end flex-wrap">${actions}</div>
                                         </div>
                                     </div>
-                                    <div class="flex gap-2 flex-wrap pt-1">
-                                        ${app.facePhoto ? `<img src="${app.facePhoto}" class="w-12 h-12 object-cover rounded border" alt="Face">` : ''}
-                                        ${app.nidDoc ? `<img src="${app.nidDoc}" class="w-12 h-12 object-cover rounded border" alt="NID">` : ''}
-                                        ${app.licenseDoc ? `<img src="${app.licenseDoc}" class="w-12 h-12 object-cover rounded border" alt="License">` : ''}
-                                    </div>
+                                    ${docThumbs}
                                 </div>
                             `;
                         }).join('');
+                    }
+                }
+
+                // Completed Box: Paid Loans & Paid/Completed Flexiloads
+                const completedMapped = allMapped.filter(item => item.status === 'paid');
+                if (completedBox) {
+                    if (completedMapped.length === 0) {
+                        completedBox.innerHTML = `<p class="text-[11px] text-gray-500">এখনো কোনো কমপ্লিট রেকর্ড নেই।</p>`;
+                    } else {
+                        completedBox.innerHTML = completedMapped.map(item => `
+                            <div class="bg-white p-2 rounded border border-green-200 space-y-1">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <p class="font-bold text-green-900">${item.kind === 'loan' ? '💳 লোন পেইড' : '📱 ফ্লেক্সিলোড পেইড'} — ${item.applicant}</p>
+                                        <p class="text-gray-800 font-semibold">${item.summary}</p>
+                                        <p class="text-[10px] text-gray-500">${item.meta}</p>
+                                        ${item.repayTrxId ? `<p class="text-[10px] text-blue-800 font-bold">TrxID: ${item.repayTrxId} (${item.repayMethod || ''})</p>` : ''}
+                                        <p class="text-[10px] text-green-700 font-bold">✓ পেইড/ক্লিয়ার সময়: ${item.paidTime || item.completedTime || 'সম্পন্ন'}</p>
+                                    </div>
+                                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold shrink-0">পেইড (Paid)</span>
+                                </div>
+                            </div>
+                        `).join('');
                     }
                 }
 
@@ -2025,6 +2334,11 @@
                     const pendingPay = paymentsDB.find(p => p.phone === user.phone && p.status === 'pending');
                     const isLockedOut = (Number(user.failedAttempts) || 0) >= 5;
 
+                    const userRepayTrxList = [
+                        ...loansDB.filter(l => l.phone === user.phone && l.repayTrxId).map(l => `লোন TrxID: <strong>${l.repayTrxId}</strong> (${l.repayMethod || ''}) [${l.status}]`),
+                        ...rechargesDB.filter(r => r.userPhone === user.phone && r.repayTrxId).map(r => `ফ্লেক্সিলোড TrxID: <strong>${r.repayTrxId}</strong> (${r.repayMethod || ''}) [${r.status === 'paid' || r.paidTime ? 'paid' : r.status}]`)
+                    ];
+
                     let totalTripRent = 0;
                     userTrips.forEach(t => totalTripRent += t.rent);
 
@@ -2037,6 +2351,7 @@
                                     <p class="text-[11px] text-gray-700 mt-0.5">গাড়ির নম্বর: <strong>${vehInfo.carNo}</strong> | সিরিয়াল: <strong>${vehInfo.serial}</strong></p>
                                     <p class="text-[11px] text-gray-700">মালিক: <strong>${vehInfo.owner}</strong> | ড্রাইভার: <strong>${vehInfo.driver}</strong></p>
                                     <p class="text-[11px] mt-0.5">স্ট্যাটাস: <strong class="${isUnpaid ? 'text-red-600' : 'text-green-600'}">${isUnpaid ? 'মেয়াদ শেষ / বকেয়া' : 'সক্রিয়'}</strong> | প্রথম দিন থেকে: <strong>${totalDaysSinceFirst} তম দিন</strong> | বর্তমান কাউন্টার: <strong class="text-purple-800">${currentCycleDay} তম দিন</strong></p>
+                                    ${userRepayTrxList.length > 0 ? `<div class="mt-1 bg-indigo-50 border border-indigo-200 rounded p-1.5 text-[10px] text-indigo-950 space-y-0.5">${userRepayTrxList.map(line => `<p>• ${line}</p>`).join('')}</div>` : ''}
                                     
                                     <div class="mt-1 flex items-center space-x-2">
                                         <span class="text-[10px] font-bold">অ্যাকাউন্ট অন/অফ:</span>
@@ -2116,17 +2431,30 @@
         }
         function clearLoan(id) {
             db.ref('loans/' + id).update({ status: 'paid', paidTime: new Date().toLocaleString() }).then(() => {
-                alert('লোন সফলভাবে পরিশোধ ও ক্লিয়ার করা হয়েছে! এখন কাস্টমার নতুন লোন নিতে পারবে।');
+                alert('লোন পেইড (Paid) করা হয়েছে! উপরের লিস্ট থেকে কেটে কমপ্লিট বক্সে যুক্ত হয়েছে এবং কাস্টমার নতুন আবেদন করতে পারবেন।');
                 renderAdminPanel();
             });
         }
 
-        function approveRecharge(id) {
+        function markRechargeDone(id) {
             db.ref('recharges/' + id).update({ status: 'completed', completedTime: new Date().toLocaleString() }).then(() => {
-                alert('ফ্লেক্সিলোড সম্পন্ন ও ক্লিয়ার হয়েছে! এখন কাস্টমার নতুন রিচার্জ নিতে পারবে।');
+                alert('ফ্লেক্সিলোড সম্পন্ন মার্ক করা হয়েছে! কাস্টমার পরিশোধ করলে পেইড বাটনে ক্লিক করে ক্লিয়ার করুন।');
                 renderAdminPanel();
             });
         }
+
+        function clearRechargePaid(id) {
+            const nowStr = new Date().toLocaleString();
+            db.ref('recharges/' + id).update({
+                status: 'paid',
+                completedTime: nowStr,
+                paidTime: nowStr
+            }).then(() => {
+                alert('ফ্লেক্সিলোড পেইড (Paid) করা হয়েছে! উপরের লিস্ট থেকে কেটে কমপ্লিট বক্সে যুক্ত হয়েছে এবং কাস্টমার পরবর্তী ধাপে নতুন আবেদন করতে পারবেন।');
+                renderAdminPanel();
+            });
+        }
+
         function rejectRecharge(id) {
             const reason = prompt('ফ্লেক্সিলোড বাতিল করার কারণ লিখুন (যেমন: ছবি খারাপ, বাইরে আসে নাই, ভাই তাদের সমস্যা):');
             if (reason === null) return;
