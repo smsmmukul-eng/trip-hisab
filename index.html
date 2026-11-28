@@ -1195,7 +1195,7 @@
         function getPackageTier(userObj) {
             const u = userObj || {};
             const pkgStr = (u.activePackage || "").toLowerCase();
-            if (u.packageTier) return Number(u.packageTier);
+            if (u.packageTier !== undefined && u.packageTier !== null) return Number(u.packageTier);
             if (pkgStr.includes("vip") || pkgStr.includes("৭২০") || pkgStr.includes("720")) return 4;
             if (pkgStr.includes("৪৮০") || pkgStr.includes("480") || pkgStr.includes("দুই বছর")) return 3;
             if (pkgStr.includes("২৪০") || pkgStr.includes("240") || pkgStr.includes("এক বছর")) return 2;
@@ -1892,7 +1892,8 @@
                 packageTier: 0,
                 extraVehicleSlots: 1,
                 manualActive: false,
-                loanEligibleOverride: false
+                loanEligibleOverride: false,
+                packageHistory: []
             };
             
             db.ref('users/' + phone).set(newUser).then(() => {
@@ -3247,6 +3248,8 @@
                         const pendingPay = paymentsDB.find(p => p.phone === user.phone && p.status === 'pending');
                         const isLockedOut = (Number(user.failedAttempts) || 0) >= 5;
                         const extraCarCount = Array.isArray(vehInfo.extraCars) ? vehInfo.extraCars.length : 0;
+                        const pkgHistory = Array.isArray(user.packageHistory) ? user.packageHistory : [];
+                        const prevPkg = pkgHistory.length > 0 ? pkgHistory[pkgHistory.length - 1] : null;
 
                         let totalTripRent = 0;
                         userTrips.forEach(t => totalTripRent += t.rent);
@@ -3254,6 +3257,10 @@
                         const remDaysBadge = expInfo.remDays > 0
                             ? `<strong class="text-green-700">${expInfo.remDays} দিন বাকি</strong>`
                             : `<strong class="text-red-600">${user.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</strong>`;
+
+                        const revertBtnHtml = prevPkg
+                            ? `<button type="button" onclick="revertUserPackage('${user.phone}')" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold shadow" title="আগের প্যাকেজ: ${prevPkg.activePackage || 'ট্রায়াল'}">↩ আগের প্যাকেজে ফেরান (${prevPkg.activePackage || 'ট্রায়াল'})</button>`
+                            : `<button type="button" disabled class="bg-gray-300 text-gray-600 px-2 py-0.5 rounded text-[10px] font-bold cursor-not-allowed">↩ আগের প্যাকেজ নেই</button>`;
 
                         adminHtml += `
                             <div class="bg-white border rounded p-3 shadow-sm text-xs space-y-2">
@@ -3272,6 +3279,7 @@
                                             <button type="button" onclick="adminAssignPackage('${user.phone}', '২/ এক বছরের প্যাকেজ - ২৪০ টাকা', 2, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">২/ ২৪০৳ (৩৬৫ দিন)</button>
                                             <button type="button" onclick="adminAssignPackage('${user.phone}', '৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা', 3, 3)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">৩/ ৪৮০৳ (৭৩০ দিন, ৩ গাড়ি)</button>
                                             <button type="button" onclick="adminAssignPackage('${user.phone}', '৪/ তিন বছরের প্যাকেজ VIP - ৭২০ টাকা (৫ বছর মেয়াদ)', 4, 10)" class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded text-[10px] font-bold">৪/ VIP ৭২০৳ (১৮২৫ দিন, ১০ গাড়ি)</button>
+                                            ${revertBtnHtml}
                                         </div>
 
                                         <div class="mt-1 flex items-center space-x-2">
@@ -3307,16 +3315,75 @@
         }
 
         function adminAssignPackage(phone, pkgName, tier, slots) {
+            const targetUser = usersDB.find(u => u.phone === phone) || {};
             const nowTime = new Date().getTime();
+            const existingHistory = Array.isArray(targetUser.packageHistory) ? [...targetUser.packageHistory] : [];
+
+            const snapshot = {
+                activePackage: targetUser.activePackage || "ফ্রি ট্রায়াল (৫ দিন)",
+                packageTier: getPackageTier(targetUser),
+                extraVehicleSlots: Number(targetUser.extraVehicleSlots) || 1,
+                packageStartDate: targetUser.packageStartDate || targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || nowTime,
+                cycleStartDate: targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || nowTime,
+                manualActive: !!targetUser.manualActive,
+                savedAt: new Date().toLocaleString()
+            };
+
+            existingHistory.push(snapshot);
+            if (existingHistory.length > 10) existingHistory.shift();
+
             db.ref('users/' + phone).update({
                 activePackage: pkgName,
                 packageTier: tier,
                 packageStartDate: nowTime,
                 cycleStartDate: nowTime,
                 extraVehicleSlots: slots,
-                manualActive: true
+                manualActive: true,
+                packageHistory: existingHistory
             }).then(() => {
-                alert(`কাস্টমারের জন্য "${pkgName}" ও ${slots}টি গাড়ির সুবিধা চালু করা হয়েছে!`);
+                alert(`কাস্টমারের জন্য "${pkgName}" ও ${slots}টি গাড়ির সুবিধা চালু করা হয়েছে! (ভুল হলে "↩ আগের প্যাকেজে ফেরান" বাটনে ক্লিক করুন)`);
+                renderAdminPanel();
+            });
+        }
+
+        function revertUserPackage(phone) {
+            const targetUser = usersDB.find(u => u.phone === phone);
+            if (!targetUser) return;
+
+            const history = Array.isArray(targetUser.packageHistory) ? [...targetUser.packageHistory] : [];
+            if (history.length === 0) {
+                alert('ফেরার মতো কোনো আগের প্যাকেজ রেকর্ড পাওয়া যায়নি!');
+                return;
+            }
+
+            const prevState = history.pop();
+            if (!confirm(`কাস্টমার (${targetUser.name}) কে ভুল আপডেট বাতিল করে আগের "${prevState.activePackage}" এ ফিরিয়ে নিতে চান?`)) {
+                return;
+            }
+
+            db.ref('users/' + phone).update({
+                activePackage: prevState.activePackage,
+                packageTier: prevState.packageTier,
+                extraVehicleSlots: prevState.extraVehicleSlots,
+                packageStartDate: prevState.packageStartDate,
+                cycleStartDate: prevState.cycleStartDate,
+                manualActive: prevState.manualActive,
+                packageHistory: history
+            }).then(() => {
+                if (currentUser && currentUser.phone === phone) {
+                    currentUser = {
+                        ...currentUser,
+                        activePackage: prevState.activePackage,
+                        packageTier: prevState.packageTier,
+                        extraVehicleSlots: prevState.extraVehicleSlots,
+                        packageStartDate: prevState.packageStartDate,
+                        cycleStartDate: prevState.cycleStartDate,
+                        manualActive: prevState.manualActive,
+                        packageHistory: history
+                    };
+                    localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+                }
+                alert(`✓ কাস্টমারকে আগের প্যাকেজ "${prevState.activePackage}" এ ফিরিয়ে নেওয়া হয়েছে!`);
                 renderAdminPanel();
             });
         }
@@ -3444,6 +3511,7 @@
         function approvePayment(paymentId) {
             const pay = paymentsDB.find(p => p.id == paymentId);
             if(pay) {
+                const targetUser = usersDB.find(u => u.phone === pay.phone) || {};
                 const approvalTime = new Date().getTime();
                 const pkgName = pay.packageName || '১/ মাসিক প্যাকেজ - ২০ টাকা';
                 let tier = 1;
@@ -3451,6 +3519,17 @@
                 if (pkgName.includes("VIP") || pkgName.includes("৭২০")) { tier = 4; slots = 10; }
                 else if (pkgName.includes("৪৮০")) { tier = 3; slots = 3; }
                 else if (pkgName.includes("২৪০")) { tier = 2; slots = 1; }
+
+                const existingHistory = Array.isArray(targetUser.packageHistory) ? [...targetUser.packageHistory] : [];
+                existingHistory.push({
+                    activePackage: targetUser.activePackage || "ফ্রি ট্রায়াল (৫ দিন)",
+                    packageTier: getPackageTier(targetUser),
+                    extraVehicleSlots: Number(targetUser.extraVehicleSlots) || 1,
+                    packageStartDate: targetUser.packageStartDate || targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || approvalTime,
+                    cycleStartDate: targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || approvalTime,
+                    manualActive: !!targetUser.manualActive,
+                    savedAt: new Date().toLocaleString()
+                });
 
                 db.ref('payments/' + paymentId).update({ status: 'approved', approvalTime }).then(() => {
                     return db.ref('users/' + pay.phone).update({
@@ -3460,7 +3539,8 @@
                         activePackage: pkgName,
                         packageTier: tier,
                         extraVehicleSlots: slots,
-                        manualActive: false
+                        manualActive: false,
+                        packageHistory: existingHistory
                     });
                 }).then(() => {
                     renderAdminPanel();
