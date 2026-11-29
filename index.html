@@ -23,6 +23,7 @@
         }
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; }
         .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 75px; }
+        button, a, input, select { touch-action: manipulation; }
     </style>
 </head>
 <body class="bg-gray-100 font-sans text-gray-800 antialiased">
@@ -1012,7 +1013,7 @@
         </nav>
     </div>
 
-    <!-- Application Script Logic -->
+    <!-- Application Script Logic (Refactored & Fast Linked) -->
     <script>
         const firebaseConfig = {
             databaseURL: "https://trip-hisab-mukul-default-rtdb.firebaseio.com/"
@@ -1123,6 +1124,7 @@
         let billsDB = [];
         let notesDB = [];
         let messagesDB = [];
+        let usageStatsDB = {};
         let lastSeenMsgId = Number(localStorage.getItem('trip_last_seen_msg_id') || 0);
         let mediaStream = null;
         let activeCameraTarget = 'loan';
@@ -1136,6 +1138,32 @@
             billNid: ""
         };
         let currentContactTab = 'dist';
+        let activeViewName = 'auth';
+
+        // Helper: Link and refresh all dependent UI states smoothly
+        function refreshLinkedStates() {
+            if (currentUser) {
+                const freshUser = usersDB.find(u => u.phone === currentUser.phone);
+                if (freshUser) {
+                    currentUser = freshUser;
+                    localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+                }
+                loadVehicleInfo();
+                renderCustomerInbox();
+                renderTrips();
+                updateLoanEligibilityUI();
+                updateFlexiloadEligibilityUI();
+                updateBillEligibilityUI();
+                renderCustomerRecharges();
+                renderCustomerLoanStatus();
+                renderCustomerBills();
+                renderPartyDirectory();
+                renderPersonalNotes();
+            }
+            if (currentUser && currentUser.phone === ADMIN_PHONE && activeViewName === 'admin') {
+                renderAdminPanel(true);
+            }
+        }
 
         window.onload = function() {
             const tripDateInput = document.getElementById('tripDate');
@@ -1160,11 +1188,6 @@
 
             fetchAllFirebaseData(() => {
                 if (currentUser) {
-                    const freshUser = usersDB.find(u => u.phone === currentUser.phone);
-                    if (freshUser) {
-                        currentUser = freshUser;
-                        localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                    }
                     recordUserVisit(currentUser.phone);
                     checkSubscriptionAndRender();
                 } else {
@@ -1188,6 +1211,7 @@
                 stats.activeDays = stats.activeDays || {};
                 stats.activeDays[dayKey] = monthKey;
                 stats.lastVisit = now.toLocaleString();
+                usageStatsDB[phone] = stats;
                 visitRef.set(stats);
             });
         }
@@ -1554,7 +1578,15 @@
         function setupRealtimeMessageListener() {
             db.ref('messages').on('child_added', (snapshot) => {
                 const msg = snapshot.val();
-                if (!msg || !currentUser || currentUser.phone === ADMIN_PHONE) return;
+                if (!msg) return;
+                if (!messagesDB.some(m => String(m.id) === String(msg.id))) {
+                    messagesDB.unshift(msg);
+                    messagesDB.sort((a, b) => Number(b.id) - Number(a.id));
+                }
+                if (!currentUser || currentUser.phone === ADMIN_PHONE) {
+                    if (activeViewName === 'admin') renderAdminPanel(true);
+                    return;
+                }
 
                 const isForMe = (msg.targetMode === 'all') || (msg.targetMode === 'single' && msg.targetPhone === currentUser.phone);
                 if (isForMe && Number(msg.id) > lastSeenMsgId) {
@@ -1578,11 +1610,12 @@
                 if (data.users) Object.keys(data.users).forEach(k => usersDB.push(data.users[k]));
 
                 vehiclesDB = data.vehicles || {};
+                usageStatsDB = data.usageStats || {};
 
                 tripsDB = [];
                 if (data.trips) {
                     Object.keys(data.trips).forEach(k => tripsDB.push(data.trips[k]));
-                    tripsDB.sort((a, b) => b.id - a.id);
+                    tripsDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 partyDB = [];
@@ -1591,37 +1624,37 @@
                 paymentsDB = [];
                 if (data.payments) {
                     Object.keys(data.payments).forEach(k => paymentsDB.push(data.payments[k]));
-                    paymentsDB.sort((a, b) => b.id - a.id);
+                    paymentsDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 loansDB = [];
                 if (data.loans) {
                     Object.keys(data.loans).forEach(k => loansDB.push(data.loans[k]));
-                    loansDB.sort((a, b) => b.id - a.id);
+                    loansDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 rechargesDB = [];
                 if (data.recharges) {
                     Object.keys(data.recharges).forEach(k => rechargesDB.push(data.recharges[k]));
-                    rechargesDB.sort((a, b) => b.id - a.id);
+                    rechargesDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 billsDB = [];
                 if (data.bills) {
                     Object.keys(data.bills).forEach(k => billsDB.push(data.bills[k]));
-                    billsDB.sort((a, b) => b.id - a.id);
+                    billsDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 notesDB = [];
                 if (data.notes) {
                     Object.keys(data.notes).forEach(k => notesDB.push(data.notes[k]));
-                    notesDB.sort((a, b) => b.id - a.id);
+                    notesDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 messagesDB = [];
                 if (data.messages) {
                     Object.keys(data.messages).forEach(k => messagesDB.push(data.messages[k]));
-                    messagesDB.sort((a, b) => b.id - a.id);
+                    messagesDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
 
                 if (callback) callback();
@@ -1632,6 +1665,7 @@
         }
 
         function showView(viewName) {
+            activeViewName = viewName;
             document.getElementById('authView').classList.add('hidden');
             document.getElementById('lockedView').classList.add('hidden');
             document.getElementById('lockoutView').classList.add('hidden');
@@ -1663,17 +1697,10 @@
 
                 if (viewName === 'dashboard') {
                     document.getElementById('dashboardView').classList.remove('hidden');
-                    renderCustomerInbox();
-                    renderTrips();
-                    updateLoanEligibilityUI();
-                    updateFlexiloadEligibilityUI();
-                    updateBillEligibilityUI();
-                    renderCustomerRecharges();
-                    renderCustomerLoanStatus();
-                    renderCustomerBills();
+                    refreshLinkedStates();
                 } else if (viewName === 'admin' && currentUser && currentUser.phone === ADMIN_PHONE) {
                     document.getElementById('adminView').classList.remove('hidden');
-                    renderAdminPanel();
+                    renderAdminPanel(true);
                 } else if (viewName === 'party') {
                     document.getElementById('partyView').classList.remove('hidden');
                     renderPartyDirectory();
@@ -1684,14 +1711,19 @@
                 } else if (viewName === 'map') {
                     document.getElementById('mapView').classList.remove('hidden');
                 } else {
+                    activeViewName = 'dashboard';
                     document.getElementById('dashboardView').classList.remove('hidden');
-                    renderTrips();
+                    refreshLinkedStates();
                 }
             }
         }
 
         function navSwitch(target) {
-            fetchAllFirebaseData(() => showView(target));
+            showView(target);
+            fetchAllFirebaseData(() => {
+                if (target === 'admin') renderAdminPanel(true);
+                else refreshLinkedStates();
+            });
         }
 
         function switchAuthTab(tab) {
@@ -1789,11 +1821,13 @@
                 time: new Date().toLocaleString()
             };
 
+            messagesDB.unshift(msgObj);
+            renderAdminPanel(false);
+            document.getElementById('adminBroadcastInput').value = '';
+            playNotificationSound();
+
             db.ref('messages/' + msgId).set(msgObj).then(() => {
-                playNotificationSound();
                 alert(mode === 'all' ? 'সব কাস্টমারকে সাউন্ড নোটিফিকেশনসহ মেসেজ পাঠানো হয়েছে!' : `${targetPhone} নম্বরে সাউন্ড নোটিফিকেশনসহ মেসেজ পাঠানো হয়েছে!`);
-                document.getElementById('adminBroadcastInput').value = '';
-                fetchAllFirebaseData(() => renderAdminPanel());
             });
         }
 
@@ -1896,11 +1930,12 @@
                 packageHistory: []
             };
             
+            usersDB.push(newUser);
+            currentUser = newUser;
+            localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+            recordUserVisit(phone);
+
             db.ref('users/' + phone).set(newUser).then(() => {
-                usersDB.push(newUser);
-                currentUser = newUser;
-                localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                recordUserVisit(phone);
                 alert('রেজিস্ট্রেশন সফল! প্রথম দিন থেকে ৫ দিন ফ্রি ট্রায়াল কাউন্টার চালু হলো।');
                 checkSubscriptionAndRender();
             });
@@ -1938,13 +1973,12 @@
                 }
 
                 if (user.pass === pass) {
-                    db.ref('users/' + phone).update({ failedAttempts: 0 }).then(() => {
-                        currentUser = user;
-                        currentUser.failedAttempts = 0;
-                        localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                        recordUserVisit(phone);
-                        checkSubscriptionAndRender();
-                    });
+                    user.failedAttempts = 0;
+                    currentUser = user;
+                    localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+                    recordUserVisit(phone);
+                    db.ref('users/' + phone).update({ failedAttempts: 0 });
+                    checkSubscriptionAndRender();
                 } else {
                     const newFailed = currentFailed + 1;
                     db.ref('users/' + phone).update({ failedAttempts: newFailed }).then(() => {
@@ -1993,9 +2027,11 @@
                 time: new Date().toLocaleString()
             };
 
+            paymentsDB.unshift(newPayment);
+            closePackageRequestModal();
+
             db.ref('payments/' + paymentId).set(newPayment).then(() => {
                 alert(`প্যাকেজ রিকোয়েস্ট (${pkgName}) জমা হয়েছে! এডমিন যাচাই করে অ্যাপ্রুভ করলে প্যাকেজ ও সুবিধা চালু হবে।`);
-                closePackageRequestModal();
             });
         }
 
@@ -2012,10 +2048,12 @@
                 packageName, senderNo, trxId, status: 'pending', time: new Date().toLocaleString()
             };
 
+            paymentsDB.unshift(newPayment);
+            document.getElementById('paySenderNo').value = '';
+            document.getElementById('payTrxId').value = '';
+
             db.ref('payments/' + paymentId).set(newPayment).then(() => {
                 alert('পেমেন্ট সাবমিট হয়েছে! এডমিন টাকা রিসিভ/অ্যাপ্রুভ করলে নতুন করে কাউন্টারের দিন শুরু হবে। বিকাশ/নগদ: ' + BKASH_NAGAD_LINE + ' | রকেট: ' + ROCKET_LINE);
-                document.getElementById('paySenderNo').value = '';
-                document.getElementById('payTrxId').value = '';
             });
         }
 
@@ -2104,13 +2142,14 @@
                 extraCars
             };
             localStorage.setItem(`veh_info_${currentUser.phone}`, JSON.stringify(info));
+            vehiclesDB[currentUser.phone] = info;
+            loadVehicleInfo();
+            updateLoanEligibilityUI();
+            updateFlexiloadEligibilityUI();
+            updateBillEligibilityUI();
+            closeVehicleInfoModal();
+
             db.ref('vehicles/' + currentUser.phone).set(info).then(() => {
-                vehiclesDB[currentUser.phone] = info;
-                loadVehicleInfo();
-                updateLoanEligibilityUI();
-                updateFlexiloadEligibilityUI();
-                updateBillEligibilityUI();
-                closeVehicleInfoModal();
                 alert('গাড়ির ও মালিকের তথ্য সেভ হয়েছে!');
             });
         }
@@ -2204,23 +2243,23 @@
                 time: new Date().toLocaleString()
             };
 
+            loansDB.unshift(loanData);
+            document.getElementById('loanForm').reset();
+            document.getElementById('faceCapturedData').value = '';
+            document.getElementById('faceStatusText').innerText = "ছবি তোলা হয়নি";
+            ['loanNidFrontName','loanNidBackName','loanLicenseFrontName','loanLicenseBackName'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = "";
+            });
+            uploadedDocs.loanNidFront = "";
+            uploadedDocs.loanNidBack = "";
+            uploadedDocs.loanLicenseFront = "";
+            uploadedDocs.loanLicenseBack = "";
+            updateLoanEligibilityUI();
+            renderCustomerLoanStatus();
+
             db.ref('loans/' + loanId).set(loanData).then(() => {
                 alert(`লোন আবেদন জমা হয়েছে!\nপরিমাণ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট প্রদেয়: ৳${totalPayable}\nবিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}`);
-                document.getElementById('loanForm').reset();
-                document.getElementById('faceCapturedData').value = '';
-                document.getElementById('faceStatusText').innerText = "ছবি তোলা হয়নি";
-                ['loanNidFrontName','loanNidBackName','loanLicenseFrontName','loanLicenseBackName'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.innerText = "";
-                });
-                uploadedDocs.loanNidFront = "";
-                uploadedDocs.loanNidBack = "";
-                uploadedDocs.loanLicenseFront = "";
-                uploadedDocs.loanLicenseBack = "";
-                fetchAllFirebaseData(() => {
-                    updateLoanEligibilityUI();
-                    renderCustomerLoanStatus();
-                });
             });
         }
 
@@ -2308,17 +2347,22 @@
             const method = document.getElementById('repayMethod').value;
             const trxId = document.getElementById('repayTrxId').value.trim();
 
+            const target = loansDB.find(l => String(l.id) === String(loanId));
+            if (target) {
+                target.repayMethod = method;
+                target.repayTrxId = trxId;
+                target.status = 'repay_pending';
+            }
+            closeRepayModal();
+            updateLoanEligibilityUI();
+            renderCustomerLoanStatus();
+
             db.ref('loans/' + loanId).update({
                 repayMethod: method,
                 repayTrxId: trxId,
                 status: 'repay_pending'
             }).then(() => {
                 alert('লোন পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে! এডমিন যাচাই করে ওকে/পেইড করলে আপনি আবার আবেদন করতে পারবেন।');
-                closeRepayModal();
-                fetchAllFirebaseData(() => {
-                    updateLoanEligibilityUI();
-                    renderCustomerLoanStatus();
-                });
             });
         }
 
@@ -2337,19 +2381,26 @@
             const rechId = document.getElementById('repayRechId').value;
             const method = document.getElementById('rechRepayMethod').value;
             const trxId = document.getElementById('rechRepayTrxId').value.trim();
+            const nowStr = new Date().toLocaleString();
+
+            const target = rechargesDB.find(r => String(r.id) === String(rechId));
+            if (target) {
+                target.repayMethod = method;
+                target.repayTrxId = trxId;
+                target.repaySubmitted = true;
+                target.repayTime = nowStr;
+            }
+            closeRechRepayModal();
+            updateFlexiloadEligibilityUI();
+            renderCustomerRecharges();
 
             db.ref('recharges/' + rechId).update({
                 repayMethod: method,
                 repayTrxId: trxId,
                 repaySubmitted: true,
-                repayTime: new Date().toLocaleString()
+                repayTime: nowStr
             }).then(() => {
                 alert('ফ্লেক্সিলোড পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে! এডমিন যাচাই করে পেইড করলে আপনি নতুন আবেদন করতে পারবেন।');
-                closeRechRepayModal();
-                fetchAllFirebaseData(() => {
-                    updateFlexiloadEligibilityUI();
-                    renderCustomerRecharges();
-                });
             });
         }
 
@@ -2392,19 +2443,19 @@
                 time: new Date().toLocaleString()
             };
 
+            rechargesDB.unshift(rechData);
+            document.getElementById('rechargeForm').reset();
+            document.getElementById('rechFaceCapturedData').value = '';
+            document.getElementById('rechFaceStatusText').innerText = "ছবি তোলা হয়নি";
+            document.getElementById('rechNidName').innerText = "";
+            document.getElementById('rechNidBackName').innerText = "";
+            uploadedDocs.rechNid = "";
+            uploadedDocs.rechNidBack = "";
+            updateFlexiloadEligibilityUI();
+            renderCustomerRecharges();
+
             db.ref('recharges/' + rechId).set(rechData).then(() => {
                 alert(`ফ্লেক্সিলোড রিকোয়েস্ট পাঠানো হয়েছে!\nরিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট খরচ: ৳${totalCost}\n৭ দিনের কাউন্টডাউন শুরু হয়েছে! পরিশোধের জন্য বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}`);
-                document.getElementById('rechargeForm').reset();
-                document.getElementById('rechFaceCapturedData').value = '';
-                document.getElementById('rechFaceStatusText').innerText = "ছবি তোলা হয়নি";
-                document.getElementById('rechNidName').innerText = "";
-                document.getElementById('rechNidBackName').innerText = "";
-                uploadedDocs.rechNid = "";
-                uploadedDocs.rechNidBack = "";
-                fetchAllFirebaseData(() => {
-                    updateFlexiloadEligibilityUI();
-                    renderCustomerRecharges();
-                });
             });
         }
 
@@ -2521,18 +2572,18 @@
                 time: new Date().toLocaleString()
             };
 
+            billsDB.unshift(billData);
+            document.getElementById('billForm').reset();
+            document.getElementById('billProvider').value = "BPDB (Prepaid)";
+            document.getElementById('billFaceCapturedData').value = '';
+            document.getElementById('billFaceStatusText').innerText = "ছবি তোলা হয়নি";
+            document.getElementById('billNidName').innerText = "";
+            uploadedDocs.billNid = "";
+            updateBillEligibilityUI();
+            renderCustomerBills();
+
             db.ref('bills/' + billId).set(billData).then(() => {
                 alert(`BPDB (Prepaid) বিদ্যুৎ বিল আবেদন জমা হয়েছে!\nমিটার: ${meterNo} | পরিমাণ: ৳${amount} + চার্জ: ৳${serviceCharge} = মোট ৳${totalPayable}`);
-                document.getElementById('billForm').reset();
-                document.getElementById('billProvider').value = "BPDB (Prepaid)";
-                document.getElementById('billFaceCapturedData').value = '';
-                document.getElementById('billFaceStatusText').innerText = "ছবি তোলা হয়নি";
-                document.getElementById('billNidName').innerText = "";
-                uploadedDocs.billNid = "";
-                fetchAllFirebaseData(() => {
-                    updateBillEligibilityUI();
-                    renderCustomerBills();
-                });
             });
         }
 
@@ -2594,19 +2645,26 @@
             const billId = document.getElementById('repayBillId').value;
             const method = document.getElementById('billRepayMethod').value;
             const trxId = document.getElementById('billRepayTrxId').value.trim();
+            const nowStr = new Date().toLocaleString();
+
+            const target = billsDB.find(b => String(b.id) === String(billId));
+            if (target) {
+                target.repayMethod = method;
+                target.repayTrxId = trxId;
+                target.repaySubmitted = true;
+                target.repayTime = nowStr;
+            }
+            closeBillRepayModal();
+            updateBillEligibilityUI();
+            renderCustomerBills();
 
             db.ref('bills/' + billId).update({
                 repayMethod: method,
                 repayTrxId: trxId,
                 repaySubmitted: true,
-                repayTime: new Date().toLocaleString()
+                repayTime: nowStr
             }).then(() => {
                 alert('বিদ্যুৎ বিল পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে!');
-                closeBillRepayModal();
-                fetchAllFirebaseData(() => {
-                    updateBillEligibilityUI();
-                    renderCustomerBills();
-                });
             });
         }
 
@@ -2626,15 +2684,18 @@
                 text,
                 time: new Date().toLocaleString()
             };
-            db.ref('notes/' + noteId).set(noteObj).then(() => {
-                document.getElementById('personalNoteTitle').value = '';
-                document.getElementById('personalNoteText').value = '';
-                fetchAllFirebaseData(() => renderPersonalNotes());
-            });
+            notesDB.unshift(noteObj);
+            document.getElementById('personalNoteTitle').value = '';
+            document.getElementById('personalNoteText').value = '';
+            renderPersonalNotes();
+
+            db.ref('notes/' + noteId).set(noteObj);
         }
 
         function deletePersonalNote(id) {
-            db.ref('notes/' + id).remove().then(() => fetchAllFirebaseData(() => renderPersonalNotes()));
+            notesDB = notesDB.filter(n => String(n.id) !== String(id));
+            renderPersonalNotes();
+            db.ref('notes/' + id).remove();
         }
 
         function renderPersonalNotes() {
@@ -2673,22 +2734,24 @@
             const totalCost = fuel + toll + driver + police + labor + others;
             const netProfit = rent - totalCost;
 
-            const tripId = editId ? editId : Date.now();
+            const tripId = editId ? Number(editId) : Date.now();
             const tripData = {
                 id: tripId, userPhone: currentUser.phone,
                 date, route, rent, fuel, toll, driver, police, labor, others,
                 cost: totalCost, profit: netProfit
             };
 
-            db.ref('trips/' + tripId).set(tripData).then(() => {
-                fetchAllFirebaseData(() => {
-                    resetForm();
-                    renderTrips();
-                    updateLoanEligibilityUI();
-                    updateFlexiloadEligibilityUI();
-                    updateBillEligibilityUI();
-                });
-            });
+            const existingIdx = tripsDB.findIndex(t => String(t.id) === String(tripId));
+            if (existingIdx > -1) tripsDB[existingIdx] = tripData;
+            else tripsDB.unshift(tripData);
+
+            resetForm();
+            renderTrips();
+            updateLoanEligibilityUI();
+            updateFlexiloadEligibilityUI();
+            updateBillEligibilityUI();
+
+            db.ref('trips/' + tripId).set(tripData);
         }
 
         function editTrip(id) {
@@ -2760,12 +2823,12 @@
 
         function deleteTrip(id) {
             if (confirm('হিসাবটি মুছে ফেলতে চান?')) {
-                db.ref('trips/' + id).remove().then(() => fetchAllFirebaseData(() => {
-                    renderTrips();
-                    updateLoanEligibilityUI();
-                    updateFlexiloadEligibilityUI();
-                    updateBillEligibilityUI();
-                }));
+                tripsDB = tripsDB.filter(t => String(t.id) !== String(id));
+                renderTrips();
+                updateLoanEligibilityUI();
+                updateFlexiloadEligibilityUI();
+                updateBillEligibilityUI();
+                db.ref('trips/' + id).remove();
             }
         }
 
@@ -2792,21 +2855,27 @@
         function savePartyContact(e) {
             e.preventDefault();
             const editId = document.getElementById('editPartyId').value;
-            const partyId = editId ? editId : Date.now();
+            const partyId = editId ? Number(editId) : Date.now();
             const partyData = {
                 id: partyId, userPhone: currentUser.phone,
                 name: document.getElementById('partyName').value.trim(),
                 phone: document.getElementById('partyPhone').value.trim(),
                 address: document.getElementById('partyAddress').value.trim()
             };
-            db.ref('parties/' + partyId).set(partyData).then(() => {
-                fetchAllFirebaseData(() => { closePartyModal(); renderPartyDirectory(); });
-            });
+            const idx = partyDB.findIndex(p => String(p.id) === String(partyId));
+            if (idx > -1) partyDB[idx] = partyData;
+            else partyDB.unshift(partyData);
+
+            closePartyModal();
+            renderPartyDirectory();
+            db.ref('parties/' + partyId).set(partyData);
         }
 
         function deletePartyContact(id) {
             if (confirm('মুছে ফেলতে চান?')) {
-                db.ref('parties/' + id).remove().then(() => fetchAllFirebaseData(() => renderPartyDirectory()));
+                partyDB = partyDB.filter(p => String(p.id) !== String(id));
+                renderPartyDirectory();
+                db.ref('parties/' + id).remove();
             }
         }
 
@@ -2906,412 +2975,409 @@
             showContactTab(currentContactTab || 'dist');
         }
 
-        function renderAdminPanel() {
+        function renderAdminPanel(syncRemote = false) {
             if (!currentUser || currentUser.phone !== ADMIN_PHONE) return;
 
-            db.ref('/').once('value').then((snapshot) => {
-                const fullData = snapshot.val() || {};
-                const usageStatsMap = fullData.usageStats || {};
+            if (syncRemote) {
+                fetchAllFirebaseData(() => renderAdminPanel(false));
+                return;
+            }
 
-                fetchAllFirebaseData(() => {
-                    const adminContainer = document.getElementById('adminUserList');
-                    const recordsBox = document.getElementById('adminRecordsBox');
-                    const messagedBox = document.getElementById('adminMessagedRecipientsBox');
-                    const allAppsBox = document.getElementById('adminAllApplicationsBox');
-                    const completedBox = document.getElementById('adminCompletedBox');
-                    const masterLedgerBox = document.getElementById('adminMasterLedgerBox');
-                    const totalCarsBadge = document.getElementById('adminTotalCarsCount');
-                    const unpaidBadge = document.getElementById('adminUnpaidCount');
-                    const disbursedBadge = document.getElementById('adminDisbursedCount');
-                    const rejectedBadge = document.getElementById('adminRejectedCount');
-                    const searchQuery = document.getElementById('adminSearchInput').value.trim().toLowerCase();
-                    if(!adminContainer) return;
-                    adminContainer.innerHTML = '';
+            const usageStatsMap = usageStatsDB || {};
+            const adminContainer = document.getElementById('adminUserList');
+            const recordsBox = document.getElementById('adminRecordsBox');
+            const messagedBox = document.getElementById('adminMessagedRecipientsBox');
+            const allAppsBox = document.getElementById('adminAllApplicationsBox');
+            const completedBox = document.getElementById('adminCompletedBox');
+            const masterLedgerBox = document.getElementById('adminMasterLedgerBox');
+            const totalCarsBadge = document.getElementById('adminTotalCarsCount');
+            const unpaidBadge = document.getElementById('adminUnpaidCount');
+            const disbursedBadge = document.getElementById('adminDisbursedCount');
+            const rejectedBadge = document.getElementById('adminRejectedCount');
+            const searchQuery = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+            if(!adminContainer) return;
+            adminContainer.innerHTML = '';
 
-                    let unpaidCount = 0;
-                    const now = new Date().getTime();
-                    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-                    const currentMonthKey = new Date().toISOString().slice(0, 7);
-                    const todayKey = new Date().toISOString().slice(0, 10);
+            let unpaidCount = 0;
+            const now = new Date().getTime();
+            const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+            const currentMonthKey = new Date().toISOString().slice(0, 7);
+            const todayKey = new Date().toISOString().slice(0, 10);
 
-                    usersDB.forEach(user => {
-                        const expInfo = getRemainingDaysInfo(user);
-                        if (expInfo.isExpired) unpaidCount++;
-                    });
+            usersDB.forEach(user => {
+                const expInfo = getRemainingDaysInfo(user);
+                if (expInfo.isExpired) unpaidCount++;
+            });
 
-                    const disbursedLoans = loansDB.filter(l => l.status === 'approved' || l.status === 'paid');
-                    const completedReches = rechargesDB.filter(r => r.status === 'completed' || r.status === 'paid');
-                    const completedBills = billsDB.filter(b => b.status === 'completed' || b.status === 'paid');
-                    const rejectedLoans = loansDB.filter(l => l.status === 'rejected');
-                    const rejectedReches = rechargesDB.filter(r => r.status === 'rejected');
-                    const rejectedBills = billsDB.filter(b => b.status === 'rejected');
-                    const overdueLoans = loansDB.filter(l => l.status === 'approved' && (now - (l.approvalTime || l.startTime || now)) > sevenDaysMs);
+            const disbursedLoans = loansDB.filter(l => l.status === 'approved' || l.status === 'paid');
+            const completedReches = rechargesDB.filter(r => r.status === 'completed' || r.status === 'paid');
+            const completedBills = billsDB.filter(b => b.status === 'completed' || b.status === 'paid');
+            const rejectedLoans = loansDB.filter(l => l.status === 'rejected');
+            const rejectedReches = rechargesDB.filter(r => r.status === 'rejected');
+            const rejectedBills = billsDB.filter(b => b.status === 'rejected');
+            const overdueLoans = loansDB.filter(l => l.status === 'approved' && (now - (l.approvalTime || l.startTime || now)) > sevenDaysMs);
 
-                    if (totalCarsBadge) totalCarsBadge.innerText = usersDB.length;
-                    if (unpaidBadge) unpaidBadge.innerText = unpaidCount;
-                    if (disbursedBadge) disbursedBadge.innerText = `${disbursedLoans.length + completedReches.length + completedBills.length} (লোন: ${disbursedLoans.length}, রিচার্জ: ${completedReches.length}, বিল: ${completedBills.length})`;
-                    if (rejectedBadge) rejectedBadge.innerText = `${rejectedLoans.length + rejectedReches.length + rejectedBills.length} (লোন: ${rejectedLoans.length}, রিচার্জ: ${rejectedReches.length}, বিল: ${rejectedBills.length})`;
+            if (totalCarsBadge) totalCarsBadge.innerText = usersDB.length;
+            if (unpaidBadge) unpaidBadge.innerText = unpaidCount;
+            if (disbursedBadge) disbursedBadge.innerText = `${disbursedLoans.length + completedReches.length + completedBills.length} (লোন: ${disbursedLoans.length}, রিচার্জ: ${completedReches.length}, বিল: ${completedBills.length})`;
+            if (rejectedBadge) rejectedBadge.innerText = `${rejectedLoans.length + rejectedReches.length + rejectedBills.length} (লোন: ${rejectedLoans.length}, রিচার্জ: ${rejectedReches.length}, বিল: ${rejectedBills.length})`;
 
-                    // Master Ledger Box for Every Customer
-                    if (masterLedgerBox) {
-                        if (usersDB.length === 0) {
-                            masterLedgerBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো কাস্টমার নেই।</p>`;
-                        } else {
-                            masterLedgerBox.innerHTML = usersDB.map(u => {
-                                const uLoans = loansDB.filter(l => l.phone === u.phone);
-                                const uReches = rechargesDB.filter(r => r.userPhone === u.phone);
-                                const uBills = billsDB.filter(b => b.userPhone === u.phone);
-                                const uPays = paymentsDB.filter(p => p.phone === u.phone && p.status === 'approved');
-                                const expInfo = getRemainingDaysInfo(u);
-                                const pkgInfo = getUserPackageInfo(u.phone);
+            if (masterLedgerBox) {
+                if (usersDB.length === 0) {
+                    masterLedgerBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো কাস্টমার নেই।</p>`;
+                } else {
+                    masterLedgerBox.innerHTML = usersDB.map(u => {
+                        const uLoans = loansDB.filter(l => l.phone === u.phone);
+                        const uReches = rechargesDB.filter(r => r.userPhone === u.phone);
+                        const uBills = billsDB.filter(b => b.userPhone === u.phone);
+                        const uPays = paymentsDB.filter(p => p.phone === u.phone && p.status === 'approved');
+                        const expInfo = getRemainingDaysInfo(u);
+                        const pkgInfo = getUserPackageInfo(u.phone);
 
-                                const txCount = uLoans.length + uReches.length + uBills.length;
-                                const totalTakenAmt =
-                                    uLoans.reduce((s, x) => s + (Number(x.amount) || 0), 0) +
-                                    uReches.reduce((s, x) => s + (Number(x.amount) || 0), 0) +
-                                    uBills.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-                                const totalServiceCharge =
-                                    uLoans.reduce((s, x) => s + (Number(x.serviceCharge) || 0), 0) +
-                                    uReches.reduce((s, x) => s + (Number(x.serviceCharge) || 0), 0) +
-                                    uBills.reduce((s, x) => s + (Number(x.serviceCharge) || 0), 0);
-                                const pkgFeePaid = uPays.reduce((s, p) => {
-                                    const m = (p.packageName || "").match(/(\d+)\s*টাকা/);
-                                    return s + (m ? Number(m[1]) : 20);
-                                }, 0);
-                                const grandTotal = totalTakenAmt + totalServiceCharge + pkgFeePaid;
+                        const txCount = uLoans.length + uReches.length + uBills.length;
+                        const totalTakenAmt =
+                            uLoans.reduce((s, x) => s + (Number(x.amount) || 0), 0) +
+                            uReches.reduce((s, x) => s + (Number(x.amount) || 0), 0) +
+                            uBills.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+                        const totalServiceCharge =
+                            uLoans.reduce((s, x) => s + (Number(x.serviceCharge) || 0), 0) +
+                            uReches.reduce((s, x) => s + (Number(x.serviceCharge) || 0), 0) +
+                            uBills.reduce((s, x) => s + (Number(x.serviceCharge) || 0), 0);
+                        const pkgFeePaid = uPays.reduce((s, p) => {
+                            const m = (p.packageName || "").match(/(\d+)\s*টাকা/);
+                            return s + (m ? Number(m[1]) : 20);
+                        }, 0);
+                        const grandTotal = totalTakenAmt + totalServiceCharge + pkgFeePaid;
 
-                                const uStats = usageStatsMap[u.phone] || { totalVisits: 0, dailyVisits: {}, activeDays: {} };
-                                const todayVisits = (uStats.dailyVisits && uStats.dailyVisits[todayKey]) || 0;
-                                const monthActiveDays = Object.values(uStats.activeDays || {}).filter(mk => mk === currentMonthKey).length;
-                                const sinceDateStr = new Date(u.firstRegDate || u.regDate || now).toLocaleDateString('bn-BD');
-                                const daysRemainingText = expInfo.remDays > 0
-                                    ? `<span class="text-green-700 font-extrabold">${expInfo.remDays} দিন বাকি</span>`
-                                    : `<span class="text-red-700 font-extrabold">${u.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</span>`;
+                        const uStats = usageStatsMap[u.phone] || { totalVisits: 0, dailyVisits: {}, activeDays: {} };
+                        const todayVisits = (uStats.dailyVisits && uStats.dailyVisits[todayKey]) || 0;
+                        const monthActiveDays = Object.values(uStats.activeDays || {}).filter(mk => mk === currentMonthKey).length;
+                        const sinceDateStr = new Date(u.firstRegDate || u.regDate || now).toLocaleDateString('bn-BD');
+                        const daysRemainingText = expInfo.remDays > 0
+                            ? `<span class="text-green-700 font-extrabold">${expInfo.remDays} দিন বাকি</span>`
+                            : `<span class="text-red-700 font-extrabold">${u.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</span>`;
 
-                                const latestDocObj = [...uLoans, ...uReches, ...uBills].find(d => d.facePhoto || d.nidFrontDoc || d.nidDoc || d.licenseFrontDoc || d.licenseDoc) || {};
+                        const latestDocObj = [...uLoans, ...uReches, ...uBills].find(d => d.facePhoto || d.nidFrontDoc || d.nidDoc || d.licenseFrontDoc || d.licenseDoc) || {};
 
-                                return `
-                                    <div class="bg-white p-2.5 rounded border border-emerald-200 space-y-1.5 text-[11px]">
-                                        <div class="flex justify-between items-start">
-                                            <div>
-                                                <p class="font-bold text-emerald-950 text-xs">${u.name} (${u.phone})</p>
-                                                <p class="text-[10px] text-purple-800 font-bold">প্যানেল/প্যাকেজ: ${pkgInfo.pkgName} | মেয়াদ: ${daysRemainingText}</p>
-                                                <p class="text-[10px] text-gray-500">হিসাব শুরুর তারিখ: ${sinceDateStr}</p>
-                                            </div>
-                                            <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded text-[10px] font-bold">মোট: ৳${grandTotal}</span>
-                                        </div>
-                                        <div class="grid grid-cols-2 gap-1 text-[10px] bg-gray-50 p-1.5 rounded border">
-                                            <p>মোট লেনদেন: <strong>${txCount} বার</strong></p>
-                                            <p>মোট নেওয়া টাকা: <strong>৳${totalTakenAmt}</strong></p>
-                                            <p>সার্ভিস চার্জ: <strong>৳${totalServiceCharge}</strong></p>
-                                            <p>প্যাকেজ/অ্যাপ চার্জ: <strong>৳${pkgFeePaid}</strong></p>
-                                            <p>আজ ঢুকেছে: <strong>${todayVisits} বার</strong> (মোট ${uStats.totalVisits || 0} বার)</p>
-                                            <p>এ মাসে ব্যবহার: <strong>${monthActiveDays} দিন</strong></p>
-                                        </div>
-                                        <div class="flex gap-2 flex-wrap items-center">
-                                            ${latestDocObj.facePhoto ? `<img src="${latestDocObj.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${u.name}', 'face_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="ফেস">` : ''}
-                                            ${(latestDocObj.nidFrontDoc || latestDocObj.nidDoc) ? `<img src="${latestDocObj.nidFrontDoc || latestDocObj.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${u.name}', 'nid1_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="NID ১ম পাঠ">` : ''}
-                                            ${latestDocObj.nidBackDoc ? `<img src="${latestDocObj.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${u.name}', 'nid2_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="NID ২য় পাঠ">` : ''}
-                                            ${(latestDocObj.licenseFrontDoc || latestDocObj.licenseDoc) ? `<img src="${latestDocObj.licenseFrontDoc || latestDocObj.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${u.name}', 'lic1_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="লাইসেন্স ১ম পাঠ">` : ''}
-                                            ${latestDocObj.licenseBackDoc ? `<img src="${latestDocObj.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${u.name}', 'lic2_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="লাইসেন্স ২য় পাঠ">` : ''}
-                                        </div>
+                        return `
+                            <div class="bg-white p-2.5 rounded border border-emerald-200 space-y-1.5 text-[11px]">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="font-bold text-emerald-950 text-xs">${u.name} (${u.phone})</p>
+                                        <p class="text-[10px] text-purple-800 font-bold">প্যানেল/প্যাকেজ: ${pkgInfo.pkgName} | মেয়াদ: ${daysRemainingText}</p>
+                                        <p class="text-[10px] text-gray-500">হিসাব শুরুর তারিখ: ${sinceDateStr}</p>
                                     </div>
-                                `;
-                            }).join('');
-                        }
-                    }
-
-                    // 1. Single Box: All Sent Messages & Recipients
-                    if (messagedBox) {
-                        if (messagesDB.length === 0) {
-                            messagedBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো মেসেজ পাঠানো হয়নি।</p>`;
-                        } else {
-                            messagedBox.innerHTML = messagesDB.map(m => `
-                                <div class="bg-white p-2 rounded border border-blue-100 text-[11px]">
-                                    <div class="flex justify-between items-center font-bold text-blue-900">
-                                        <span>${m.targetMode === 'all' ? 'সব কাস্টমার (ALL)' : `${m.targetName || 'কাস্টমার'} (${m.targetPhone})`}</span>
-                                        <span class="text-[10px] text-gray-400 font-normal">${m.time}</span>
-                                    </div>
-                                    <p class="text-gray-700 mt-0.5">${m.text}</p>
+                                    <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded text-[10px] font-bold">মোট: ৳${grandTotal}</span>
                                 </div>
-                            `).join('');
-                        }
-                    }
-
-                    const allMapped = [
-                        ...loansDB.map(l => ({
-                            kind: 'loan',
-                            id: l.id,
-                            applicant: `${l.name} (${l.phone})`,
-                            summary: `লোন: ৳${l.amount} + চার্জ ৳${l.serviceCharge} = মোট ৳${l.totalPayable} (${l.method})`,
-                            meta: `পরিবার: ${l.familyName} (${l.familyPhone})${l.familyRelation ? ` [${l.familyRelation}]` : ''} | সময়: ${l.time}`,
-                            repayTrxId: l.repayTrxId,
-                            repayMethod: l.repayMethod,
-                            repaySubmitted: !!l.repayTrxId || l.status === 'repay_pending',
-                            status: l.status,
-                            rejectReason: l.rejectReason,
-                            paidTime: l.paidTime,
-                            completedTime: l.completedTime,
-                            facePhoto: l.facePhoto,
-                            nidDoc: l.nidFrontDoc || l.nidDoc,
-                            nidBackDoc: l.nidBackDoc,
-                            licenseDoc: l.licenseFrontDoc || l.licenseDoc,
-                            licenseBackDoc: l.licenseBackDoc
-                        })),
-                        ...rechargesDB.map(r => {
-                            const isSettled = r.status === 'paid' || (r.status === 'completed' && !!r.paidTime);
-                            return {
-                                kind: 'recharge',
-                                id: r.id,
-                                applicant: `${r.userName} (${r.userPhone})`,
-                                summary: `ফ্লেক্সিলোড: ${r.operator} - ৳${r.amount} + চার্জ ৳${r.serviceCharge} = মোট ৳${r.totalCost} → ${r.phone}`,
-                                meta: `সময়: ${r.time}`,
-                                repayTrxId: r.repayTrxId,
-                                repayMethod: r.repayMethod,
-                                repaySubmitted: !!r.repaySubmitted || !!r.repayTrxId,
-                                status: isSettled ? 'paid' : r.status,
-                                rejectReason: r.rejectReason,
-                                paidTime: r.paidTime,
-                                completedTime: r.completedTime,
-                                facePhoto: r.facePhoto,
-                                nidDoc: r.nidDoc,
-                                nidBackDoc: r.nidBackDoc,
-                                licenseDoc: "",
-                                licenseBackDoc: ""
-                            };
-                        }),
-                        ...billsDB.map(b => {
-                            const isSettled = b.status === 'paid' || (b.status === 'completed' && !!b.paidTime);
-                            return {
-                                kind: 'bill',
-                                id: b.id,
-                                applicant: `${b.userName} (${b.userPhone})`,
-                                summary: `BPDB বিদ্যুৎ বিল: মিটার ${b.meterNo} - ৳${b.amount} + চার্জ ৳${b.serviceCharge} = মোট ৳${b.totalPayable} (${b.contactPhone})`,
-                                meta: `সময়: ${b.time}`,
-                                repayTrxId: b.repayTrxId,
-                                repayMethod: b.repayMethod,
-                                repaySubmitted: !!b.repaySubmitted || !!b.repayTrxId,
-                                status: isSettled ? 'paid' : b.status,
-                                rejectReason: b.rejectReason,
-                                paidTime: b.paidTime,
-                                completedTime: b.completedTime,
-                                facePhoto: b.facePhoto,
-                                nidDoc: b.nidDoc,
-                                nidBackDoc: "",
-                                licenseDoc: "",
-                                licenseBackDoc: ""
-                            };
-                        })
-                    ].sort((a, b) => Number(b.id) - Number(a.id));
-
-                    const activeMapped = allMapped.filter(item => item.status !== 'paid');
-
-                    if (allAppsBox) {
-                        if (activeMapped.length === 0) {
-                            allAppsBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো চলমান বা পেন্ডিং আবেদন নেই।</p>`;
-                        } else {
-                            allAppsBox.innerHTML = activeMapped.map(app => {
-                                let badge = '';
-                                let actions = '';
-                                const trxInfoLine = app.repaySubmitted
-                                    ? `<p class="text-[10px] text-indigo-900 font-extrabold bg-indigo-50 p-1 rounded border border-indigo-200 mt-0.5">💳 পরিশোধ TrxID: <span class="text-red-700">${app.repayTrxId || 'নেই'}</span> (${app.repayMethod || ''})</p>`
-                                    : '';
-
-                                if (app.kind === 'loan') {
-                                    if (app.status === 'pending_verification') {
-                                        badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
-                                        actions = `
-                                            <button type="button" onclick="approveLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">অনুমোদন</button>
-                                            <button type="button" onclick="rejectLoan(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
-                                        `;
-                                    } else if (app.status === 'approved' || app.status === 'repay_pending') {
-                                        badge = `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${app.status === 'repay_pending' ? 'পরিশোধ যাচাই করুন' : 'অনুমোদিত (বকেয়া)'}</span>`;
-                                        actions = `<button type="button" onclick="clearLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
-                                    } else if (app.status === 'rejected') {
-                                        badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
-                                    }
-                                } else if (app.kind === 'recharge') {
-                                    if (app.status === 'pending_recharge') {
-                                        badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
-                                        actions = `
-                                            <button type="button" onclick="markRechargeDone(${app.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিচার্জ দিন</button>
-                                            ${app.repaySubmitted ? `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>` : ''}
-                                            <button type="button" onclick="rejectRecharge(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
-                                        `;
-                                    } else if (app.status === 'completed') {
-                                        badge = `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">রিচার্জ দেওয়া হয়েছে</span>`;
-                                        actions = `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
-                                    } else if (app.status === 'rejected') {
-                                        badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
-                                    }
-                                } else if (app.kind === 'bill') {
-                                    if (app.status === 'pending_bill') {
-                                        badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
-                                        actions = `
-                                            <button type="button" onclick="markBillDone(${app.id})" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold">বিল দিন</button>
-                                            ${app.repaySubmitted ? `<button type="button" onclick="clearBillPaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>` : ''}
-                                            <button type="button" onclick="rejectBill(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
-                                        `;
-                                    } else if (app.status === 'completed') {
-                                        badge = `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">বিল দেওয়া হয়েছে</span>`;
-                                        actions = `<button type="button" onclick="clearBillPaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
-                                    } else if (app.status === 'rejected') {
-                                        badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
-                                    }
-                                }
-
-                                const reasonLine = app.status === 'rejected'
-                                    ? `<p class="text-[10px] text-red-700 font-bold mt-0.5">কারণ: ${app.rejectReason || 'উল্লেখ নেই'}</p>`
-                                    : '';
-
-                                const docThumbs = `
-                                    <div class="flex gap-2 flex-wrap pt-1 items-center">
-                                        ${app.facePhoto ? `<div class="text-center"><img src="${app.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${app.applicant}', 'face_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-purple-300 cursor-pointer" alt="Face"><span class="text-[9px] text-purple-800 font-bold block">ফেস</span></div>` : ''}
-                                        ${app.nidDoc ? `<div class="text-center"><img src="${app.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${app.applicant}', 'nid1_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID1"><span class="text-[9px] text-blue-800 font-bold block">NID ১ম</span></div>` : ''}
-                                        ${app.nidBackDoc ? `<div class="text-center"><img src="${app.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${app.applicant}', 'nid2_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID2"><span class="text-[9px] text-blue-800 font-bold block">NID ২য়</span></div>` : ''}
-                                        ${app.licenseDoc ? `<div class="text-center"><img src="${app.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${app.applicant}', 'lic1_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic1"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ১ম</span></div>` : ''}
-                                        ${app.licenseBackDoc ? `<div class="text-center"><img src="${app.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${app.applicant}', 'lic2_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic2"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ২য়</span></div>` : ''}
-                                    </div>
-                                `;
-
-                                const kindIcon = app.kind === 'loan' ? '💳 লোন' : (app.kind === 'recharge' ? '📱 ফ্লেক্সিলোড' : '⚡ পে বিল');
-
-                                return `
-                                    <div class="bg-white p-2 rounded border border-purple-100 space-y-1">
-                                        <div class="flex justify-between items-start gap-2">
-                                            <div>
-                                                <p class="font-bold text-gray-900">${kindIcon} — ${app.applicant}</p>
-                                                <p class="text-purple-900 font-semibold">${app.summary}</p>
-                                                <p class="text-[10px] text-gray-500">${app.meta}</p>
-                                                ${trxInfoLine}
-                                                ${reasonLine}
-                                            </div>
-                                            <div class="text-right space-y-1 shrink-0">
-                                                <div>${badge}</div>
-                                                <div class="flex gap-1 justify-end flex-wrap">${actions}</div>
-                                            </div>
-                                        </div>
-                                        ${docThumbs}
-                                    </div>
-                                `;
-                            }).join('');
-                        }
-                    }
-
-                    const completedMapped = allMapped.filter(item => item.status === 'paid');
-                    if (completedBox) {
-                        if (completedMapped.length === 0) {
-                            completedBox.innerHTML = `<p class="text-[11px] text-gray-500">এখনো কোনো কমপ্লিট রেকর্ড নেই।</p>`;
-                        } else {
-                            completedBox.innerHTML = completedMapped.map(item => `
-                                <div class="bg-white p-2 rounded border border-green-200 space-y-1">
-                                    <div class="flex justify-between items-start gap-2">
-                                        <div>
-                                            <p class="font-bold text-green-900">${item.kind === 'loan' ? '💳 লোন পেইড' : (item.kind === 'recharge' ? '📱 ফ্লেক্সিলোড পেইড' : '⚡ পে বিল পেইড')} — ${item.applicant}</p>
-                                            <p class="text-gray-800 font-semibold">${item.summary}</p>
-                                            <p class="text-[10px] text-gray-500">${item.meta}</p>
-                                            ${item.repayTrxId ? `<p class="text-[10px] text-blue-800 font-bold">TrxID: ${item.repayTrxId} (${item.repayMethod || ''})</p>` : ''}
-                                            <p class="text-[10px] text-green-700 font-bold">✓ পেইড/ক্লিয়ার সময়: ${item.paidTime || item.completedTime || 'সম্পন্ন'}</p>
-                                        </div>
-                                        <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold shrink-0">পেইড (Paid)</span>
-                                    </div>
+                                <div class="grid grid-cols-2 gap-1 text-[10px] bg-gray-50 p-1.5 rounded border">
+                                    <p>মোট লেনদেন: <strong>${txCount} বার</strong></p>
+                                    <p>মোট নেওয়া টাকা: <strong>৳${totalTakenAmt}</strong></p>
+                                    <p>সার্ভিস চার্জ: <strong>৳${totalServiceCharge}</strong></p>
+                                    <p>প্যাকেজ/অ্যাপ চার্জ: <strong>৳${pkgFeePaid}</strong></p>
+                                    <p>আজ ঢুকেছে: <strong>${todayVisits} বার</strong> (মোট ${uStats.totalVisits || 0} বার)</p>
+                                    <p>এ মাসে ব্যবহার: <strong>${monthActiveDays} দিন</strong></p>
                                 </div>
-                            `).join('');
-                        }
-                    }
-
-                    if (recordsBox) {
-                        recordsBox.innerHTML = `
-                            <div class="bg-gray-50 border rounded p-2.5 space-y-1.5">
-                                <p class="font-bold text-gray-800">📁 ডকুমেন্ট ও হিসাব রেকর্ড:</p>
-                                <p class="text-[11px] text-green-700 font-semibold">• টাকা দেওয়া লোন (${disbursedLoans.length}), রিচার্জ (${completedReches.length}) ও বিল (${completedBills.length})</p>
-                                <p class="text-[11px] text-red-700 font-semibold">• রিজেক্টেড রেকর্ড (${rejectedLoans.length + rejectedReches.length + rejectedBills.length} জন)</p>
-                                <p class="text-[11px] text-amber-800 font-semibold">• মেয়াদোত্তীর্ণ লোন (${overdueLoans.length} জন): ${overdueLoans.map(x => `${x.name}(${x.phone})`).join(', ') || 'নেই'}</p>
-                                <p class="text-[11px] text-blue-800 font-semibold">• পেমেন্ট ডকুমেন্ট (${paymentsDB.length}টি): ${paymentsDB.slice(0, 5).map(p => `${p.name} - ${p.packageName || '২০৳'} - TrxID: ${p.trxId} (${p.status})`).join(' | ') || 'নেই'}</p>
+                                <div class="flex gap-2 flex-wrap items-center">
+                                    ${latestDocObj.facePhoto ? `<img src="${latestDocObj.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${u.name}', 'face_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="ফেস">` : ''}
+                                    ${(latestDocObj.nidFrontDoc || latestDocObj.nidDoc) ? `<img src="${latestDocObj.nidFrontDoc || latestDocObj.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${u.name}', 'nid1_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="NID ১ম পাঠ">` : ''}
+                                    ${latestDocObj.nidBackDoc ? `<img src="${latestDocObj.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${u.name}', 'nid2_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="NID ২য় পাঠ">` : ''}
+                                    ${(latestDocObj.licenseFrontDoc || latestDocObj.licenseDoc) ? `<img src="${latestDocObj.licenseFrontDoc || latestDocObj.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${u.name}', 'lic1_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="লাইসেন্স ১ম পাঠ">` : ''}
+                                    ${latestDocObj.licenseBackDoc ? `<img src="${latestDocObj.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${u.name}', 'lic2_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="লাইসেন্স ২য় পাঠ">` : ''}
+                                </div>
                             </div>
                         `;
-                    }
+                    }).join('');
+                }
+            }
 
-                    const filteredUsers = usersDB.filter(u => {
-                        const vInfo = vehiclesDB[u.phone] || JSON.parse(localStorage.getItem(`veh_info_${u.phone}`) || '{}');
-                        const carStr = `${vInfo.carNo || ''} ${vInfo.serial || ''} ${vInfo.owner || ''}`.toLowerCase();
-                        return u.phone.includes(searchQuery) || (u.name && u.name.toLowerCase().includes(searchQuery)) || carStr.includes(searchQuery);
-                    });
+            if (messagedBox) {
+                if (messagesDB.length === 0) {
+                    messagedBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো মেসেজ পাঠানো হয়নি।</p>`;
+                } else {
+                    messagedBox.innerHTML = messagesDB.map(m => `
+                        <div class="bg-white p-2 rounded border border-blue-100 text-[11px]">
+                            <div class="flex justify-between items-center font-bold text-blue-900">
+                                <span>${m.targetMode === 'all' ? 'সব কাস্টমার (ALL)' : `${m.targetName || 'কাস্টমার'} (${m.targetPhone})`}</span>
+                                <span class="text-[10px] text-gray-400 font-normal">${m.time}</span>
+                            </div>
+                            <p class="text-gray-700 mt-0.5">${m.text}</p>
+                        </div>
+                    `).join('');
+                }
+            }
 
-                    let adminHtml = '';
-                    filteredUsers.forEach(user => {
-                        const userTrips = tripsDB.filter(t => t.userPhone === user.phone);
-                        const vehInfo = vehiclesDB[user.phone] || JSON.parse(localStorage.getItem(`veh_info_${user.phone}`)) || { carNo: "নেই", serial: "নেই", driver: "তথ্য নেই", owner: "তথ্য নেই", extraCars: [] };
-                        const pkgInfo = getUserPackageInfo(user.phone);
-                        const expInfo = getRemainingDaysInfo(user);
+            const allMapped = [
+                ...loansDB.map(l => ({
+                    kind: 'loan',
+                    id: l.id,
+                    applicant: `${l.name} (${l.phone})`,
+                    summary: `লোন: ৳${l.amount} + চার্জ ৳${l.serviceCharge} = মোট ৳${l.totalPayable} (${l.method})`,
+                    meta: `পরিবার: ${l.familyName} (${l.familyPhone})${l.familyRelation ? ` [${l.familyRelation}]` : ''} | সময়: ${l.time}`,
+                    repayTrxId: l.repayTrxId,
+                    repayMethod: l.repayMethod,
+                    repaySubmitted: !!l.repayTrxId || l.status === 'repay_pending',
+                    status: l.status,
+                    rejectReason: l.rejectReason,
+                    paidTime: l.paidTime,
+                    completedTime: l.completedTime,
+                    facePhoto: l.facePhoto,
+                    nidDoc: l.nidFrontDoc || l.nidDoc,
+                    nidBackDoc: l.nidBackDoc,
+                    licenseDoc: l.licenseFrontDoc || l.licenseDoc,
+                    licenseBackDoc: l.licenseBackDoc
+                })),
+                ...rechargesDB.map(r => {
+                    const isSettled = r.status === 'paid' || (r.status === 'completed' && !!r.paidTime);
+                    return {
+                        kind: 'recharge',
+                        id: r.id,
+                        applicant: `${r.userName} (${r.userPhone})`,
+                        summary: `ফ্লেক্সিলোড: ${r.operator} - ৳${r.amount} + চার্জ ৳${r.serviceCharge} = মোট ৳${r.totalCost} → ${r.phone}`,
+                        meta: `সময়: ${r.time}`,
+                        repayTrxId: r.repayTrxId,
+                        repayMethod: r.repayMethod,
+                        repaySubmitted: !!r.repaySubmitted || !!r.repayTrxId,
+                        status: isSettled ? 'paid' : r.status,
+                        rejectReason: r.rejectReason,
+                        paidTime: r.paidTime,
+                        completedTime: r.completedTime,
+                        facePhoto: r.facePhoto,
+                        nidDoc: r.nidDoc,
+                        nidBackDoc: r.nidBackDoc,
+                        licenseDoc: "",
+                        licenseBackDoc: ""
+                    };
+                }),
+                ...billsDB.map(b => {
+                    const isSettled = b.status === 'paid' || (b.status === 'completed' && !!b.paidTime);
+                    return {
+                        kind: 'bill',
+                        id: b.id,
+                        applicant: `${b.userName} (${b.userPhone})`,
+                        summary: `BPDB বিদ্যুৎ বিল: মিটার ${b.meterNo} - ৳${b.amount} + চার্জ ৳${b.serviceCharge} = মোট ৳${b.totalPayable} (${b.contactPhone})`,
+                        meta: `সময়: ${b.time}`,
+                        repayTrxId: b.repayTrxId,
+                        repayMethod: b.repayMethod,
+                        repaySubmitted: !!b.repaySubmitted || !!b.repayTrxId,
+                        status: isSettled ? 'paid' : b.status,
+                        rejectReason: b.rejectReason,
+                        paidTime: b.paidTime,
+                        completedTime: b.completedTime,
+                        facePhoto: b.facePhoto,
+                        nidDoc: b.nidDoc,
+                        nidBackDoc: "",
+                        licenseDoc: "",
+                        licenseBackDoc: ""
+                    };
+                })
+            ].sort((a, b) => Number(b.id) - Number(a.id));
 
-                        const pendingPay = paymentsDB.find(p => p.phone === user.phone && p.status === 'pending');
-                        const isLockedOut = (Number(user.failedAttempts) || 0) >= 5;
-                        const extraCarCount = Array.isArray(vehInfo.extraCars) ? vehInfo.extraCars.length : 0;
-                        const pkgHistory = Array.isArray(user.packageHistory) ? user.packageHistory : [];
-                        const prevPkg = pkgHistory.length > 0 ? pkgHistory[pkgHistory.length - 1] : null;
+            const activeMapped = allMapped.filter(item => item.status !== 'paid');
 
-                        let totalTripRent = 0;
-                        userTrips.forEach(t => totalTripRent += t.rent);
+            if (allAppsBox) {
+                if (activeMapped.length === 0) {
+                    allAppsBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো চলমান বা পেন্ডিং আবেদন নেই।</p>`;
+                } else {
+                    allAppsBox.innerHTML = activeMapped.map(app => {
+                        let badge = '';
+                        let actions = '';
+                        const trxInfoLine = app.repaySubmitted
+                            ? `<p class="text-[10px] text-indigo-900 font-extrabold bg-indigo-50 p-1 rounded border border-indigo-200 mt-0.5">💳 পরিশোধ TrxID: <span class="text-red-700">${app.repayTrxId || 'নেই'}</span> (${app.repayMethod || ''})</p>`
+                            : '';
 
-                        const remDaysBadge = expInfo.remDays > 0
-                            ? `<strong class="text-green-700">${expInfo.remDays} দিন বাকি</strong>`
-                            : `<strong class="text-red-600">${user.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</strong>`;
+                        if (app.kind === 'loan') {
+                            if (app.status === 'pending_verification') {
+                                badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
+                                actions = `
+                                    <button type="button" onclick="approveLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">অনুমোদন</button>
+                                    <button type="button" onclick="rejectLoan(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
+                                `;
+                            } else if (app.status === 'approved' || app.status === 'repay_pending') {
+                                badge = `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${app.status === 'repay_pending' ? 'পরিশোধ যাচাই করুন' : 'অনুমোদিত (বকেয়া)'}</span>`;
+                                actions = `<button type="button" onclick="clearLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
+                            } else if (app.status === 'rejected') {
+                                badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+                            }
+                        } else if (app.kind === 'recharge') {
+                            if (app.status === 'pending_recharge') {
+                                badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
+                                actions = `
+                                    <button type="button" onclick="markRechargeDone(${app.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিচার্জ দিন</button>
+                                    ${app.repaySubmitted ? `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>` : ''}
+                                    <button type="button" onclick="rejectRecharge(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
+                                `;
+                            } else if (app.status === 'completed') {
+                                badge = `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">রিচার্জ দেওয়া হয়েছে</span>`;
+                                actions = `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
+                            } else if (app.status === 'rejected') {
+                                badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+                            }
+                        } else if (app.kind === 'bill') {
+                            if (app.status === 'pending_bill') {
+                                badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
+                                actions = `
+                                    <button type="button" onclick="markBillDone(${app.id})" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold">বিল দিন</button>
+                                    ${app.repaySubmitted ? `<button type="button" onclick="clearBillPaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>` : ''}
+                                    <button type="button" onclick="rejectBill(${app.id})" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold">রিজেক্ট</button>
+                                `;
+                            } else if (app.status === 'completed') {
+                                badge = `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-bold">বিল দেওয়া হয়েছে</span>`;
+                                actions = `<button type="button" onclick="clearBillPaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
+                            } else if (app.status === 'rejected') {
+                                badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+                            }
+                        }
 
-                        const revertBtnHtml = prevPkg
-                            ? `<button type="button" onclick="revertUserPackage('${user.phone}')" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold shadow" title="আগের প্যাকেজ: ${prevPkg.activePackage || 'ট্রায়াল'}">↩ আগের প্যাকেজে ফেরান (${prevPkg.activePackage || 'ট্রায়াল'})</button>`
-                            : `<button type="button" disabled class="bg-gray-300 text-gray-600 px-2 py-0.5 rounded text-[10px] font-bold cursor-not-allowed">↩ আগের প্যাকেজ নেই</button>`;
+                        const reasonLine = app.status === 'rejected'
+                            ? `<p class="text-[10px] text-red-700 font-bold mt-0.5">কারণ: ${app.rejectReason || 'উল্লেখ নেই'}</p>`
+                            : '';
 
-                        adminHtml += `
-                            <div class="bg-white border rounded p-3 shadow-sm text-xs space-y-2">
-                                <div class="flex justify-between items-start border-b pb-2 gap-2">
+                        const docThumbs = `
+                            <div class="flex gap-2 flex-wrap pt-1 items-center">
+                                ${app.facePhoto ? `<div class="text-center"><img src="${app.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${app.applicant}', 'face_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-purple-300 cursor-pointer" alt="Face"><span class="text-[9px] text-purple-800 font-bold block">ফেস</span></div>` : ''}
+                                ${app.nidDoc ? `<div class="text-center"><img src="${app.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${app.applicant}', 'nid1_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID1"><span class="text-[9px] text-blue-800 font-bold block">NID ১ম</span></div>` : ''}
+                                ${app.nidBackDoc ? `<div class="text-center"><img src="${app.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${app.applicant}', 'nid2_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID2"><span class="text-[9px] text-blue-800 font-bold block">NID ২য়</span></div>` : ''}
+                                ${app.licenseDoc ? `<div class="text-center"><img src="${app.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${app.applicant}', 'lic1_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic1"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ১ম</span></div>` : ''}
+                                ${app.licenseBackDoc ? `<div class="text-center"><img src="${app.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${app.applicant}', 'lic2_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic2"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ২য়</span></div>` : ''}
+                            </div>
+                        `;
+
+                        const kindIcon = app.kind === 'loan' ? '💳 লোন' : (app.kind === 'recharge' ? '📱 ফ্লেক্সিলোড' : '⚡ পে বিল');
+
+                        return `
+                            <div class="bg-white p-2 rounded border border-purple-100 space-y-1">
+                                <div class="flex justify-between items-start gap-2">
                                     <div>
-                                        <strong class="text-purple-900 text-sm font-bold">${user.name}</strong> (${user.phone})
-                                        <p class="text-[11px] text-purple-900 font-bold">প্যানেল/প্যাকেজ: <span class="bg-purple-100 px-1.5 py-0.5 rounded">${pkgInfo.pkgName}</span> | মেয়াদ: ${remDaysBadge}</p>
-                                        <p class="text-[11px] text-gray-700">গাড়ি সীমা: <strong>${pkgInfo.maxVehicles}টি</strong> (অতিরিক্ত যুক্ত: ${extraCarCount}টি)</p>
-                                        <p class="text-[11px] text-blue-800 font-bold">পাসওয়ার্ড (পিন): ${user.pass || 'নেই'}</p>
-                                        <p class="text-[11px] text-gray-700 mt-0.5">গাড়ির নম্বর: <strong>${vehInfo.carNo}</strong> | সিরিয়াল: <strong>${vehInfo.serial}</strong></p>
-                                        <p class="text-[11px] text-gray-700">মালিক: <strong>${vehInfo.owner}</strong> | ড্রাইভার: <strong>${vehInfo.driver}</strong></p>
-                                        
-                                        <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                                            <span class="text-[10px] font-bold">প্যাকেজ সেট করুন:</span>
-                                            <button type="button" onclick="adminAssignPackage('${user.phone}', '১/ মাসিক প্যাকেজ - ২০ টাকা', 1, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">১/ ২০৳ (৩০ দিন)</button>
-                                            <button type="button" onclick="adminAssignPackage('${user.phone}', '২/ এক বছরের প্যাকেজ - ২৪০ টাকা', 2, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">২/ ২৪০৳ (৩৬৫ দিন)</button>
-                                            <button type="button" onclick="adminAssignPackage('${user.phone}', '৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা', 3, 3)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">৩/ ৪৮০৳ (৭৩০ দিন, ৩ গাড়ি)</button>
-                                            <button type="button" onclick="adminAssignPackage('${user.phone}', '৪/ তিন বছরের প্যাকেজ VIP - ৭২০ টাকা (৫ বছর মেয়াদ)', 4, 10)" class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded text-[10px] font-bold">৪/ VIP ৭২০৳ (১৮২৫ দিন, ১০ গাড়ি)</button>
-                                            ${revertBtnHtml}
-                                        </div>
-
-                                        <div class="mt-1 flex items-center space-x-2">
-                                            <span class="text-[10px] font-bold">অ্যাকাউন্ট অন/অফ:</span>
-                                            <button type="button" onclick="toggleManualActive('${user.phone}', ${!user.manualActive})" class="px-2 py-0.5 rounded text-[10px] font-bold ${user.manualActive ? 'bg-green-600 text-white' : 'bg-gray-400 text-white'}">
-                                                ${user.manualActive ? 'ON (চালু)' : 'OFF (বন্ধ)'}
-                                            </button>
-                                        </div>
-
-                                        <div class="mt-1 flex items-center space-x-2">
-                                            <span class="text-[10px] font-bold">লোন/বিল শর্ত ছাড়:</span>
-                                            <button type="button" onclick="toggleLoanOneMonthRule('${user.phone}', ${!user.loanEligibleOverride})" class="px-2 py-0.5 rounded text-[10px] font-bold ${user.loanEligibleOverride ? 'bg-amber-600 text-white' : 'bg-blue-700 text-white'}">
-                                                ${user.loanEligibleOverride ? 'OFF (ছাড় চালু)' : 'ON (প্যাকেজ শর্ত সক্রিয়)'}
-                                            </button>
-                                        </div>
-
-                                        ${isLockedOut ? `<p class="text-[11px] text-red-600 font-bold mt-1">⚠️ লক! <button type="button" onclick="adminResetUser('${user.phone}')" class="bg-amber-600 text-white px-1.5 py-0.5 rounded ml-1">আনলক</button></p>` : ''}
-                                        ${pendingPay ? `<p class="text-[11px] text-amber-600 font-bold mt-1">পেমেন্ট (${pendingPay.packageName || '২০৳'}): (${pendingPay.senderNo}), TrxID: (${pendingPay.trxId}) <button type="button" onclick="approvePayment(${pendingPay.id})" class="bg-green-600 text-white px-1.5 py-0.5 rounded ml-1">অ্যাপ্রুভ</button></p>` : ''}
+                                        <p class="font-bold text-gray-900">${kindIcon} — ${app.applicant}</p>
+                                        <p class="text-purple-900 font-semibold">${app.summary}</p>
+                                        <p class="text-[10px] text-gray-500">${app.meta}</p>
+                                        ${trxInfoLine}
+                                        ${reasonLine}
                                     </div>
                                     <div class="text-right space-y-1 shrink-0">
-                                        <span class="bg-purple-100 text-purple-900 text-[11px] font-bold px-2 py-1 rounded block">ট্রিপ: ${userTrips.length} টি | আয়: ৳${totalTripRent}</span>
-                                        <button type="button" onclick="adminChangePassword('${user.phone}')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold block w-full"><i class="fa-solid fa-key"></i> পাসওয়ার্ড বদল</button>
-                                        <button type="button" onclick="adminDeleteUser('${user.phone}')" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold block w-full"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                                        <div>${badge}</div>
+                                        <div class="flex gap-1 justify-end flex-wrap">${actions}</div>
                                     </div>
                                 </div>
+                                ${docThumbs}
                             </div>
                         `;
-                    });
+                    }).join('');
+                }
+            }
 
-                    adminContainer.innerHTML = adminHtml;
-                });
+            const completedMapped = allMapped.filter(item => item.status === 'paid');
+            if (completedBox) {
+                if (completedMapped.length === 0) {
+                    completedBox.innerHTML = `<p class="text-[11px] text-gray-500">এখনো কোনো কমপ্লিট রেকর্ড নেই।</p>`;
+                } else {
+                    completedBox.innerHTML = completedMapped.map(item => `
+                        <div class="bg-white p-2 rounded border border-green-200 space-y-1">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <p class="font-bold text-green-900">${item.kind === 'loan' ? '💳 লোন পেইড' : (item.kind === 'recharge' ? '📱 ফ্লেক্সিলোড পেইড' : '⚡ পে বিল পেইড')} — ${item.applicant}</p>
+                                    <p class="text-gray-800 font-semibold">${item.summary}</p>
+                                    <p class="text-[10px] text-gray-500">${item.meta}</p>
+                                    ${item.repayTrxId ? `<p class="text-[10px] text-blue-800 font-bold">TrxID: ${item.repayTrxId} (${item.repayMethod || ''})</p>` : ''}
+                                    <p class="text-[10px] text-green-700 font-bold">✓ পেইড/ক্লিয়ার সময়: ${item.paidTime || item.completedTime || 'সম্পন্ন'}</p>
+                                </div>
+                                <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold shrink-0">পেইড (Paid)</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            if (recordsBox) {
+                recordsBox.innerHTML = `
+                    <div class="bg-gray-50 border rounded p-2.5 space-y-1.5">
+                        <p class="font-bold text-gray-800">📁 ডকুমেন্ট ও হিসাব রেকর্ড:</p>
+                        <p class="text-[11px] text-green-700 font-semibold">• টাকা দেওয়া লোন (${disbursedLoans.length}), রিচার্জ (${completedReches.length}) ও বিল (${completedBills.length})</p>
+                        <p class="text-[11px] text-red-700 font-semibold">• রিজেক্টেড রেকর্ড (${rejectedLoans.length + rejectedReches.length + rejectedBills.length} জন)</p>
+                        <p class="text-[11px] text-amber-800 font-semibold">• মেয়াদোত্তীর্ণ লোন (${overdueLoans.length} জন): ${overdueLoans.map(x => `${x.name}(${x.phone})`).join(', ') || 'নেই'}</p>
+                        <p class="text-[11px] text-blue-800 font-semibold">• পেমেন্ট ডকুমেন্ট (${paymentsDB.length}টি): ${paymentsDB.slice(0, 5).map(p => `${p.name} - ${p.packageName || '২০৳'} - TrxID: ${p.trxId} (${p.status})`).join(' | ') || 'নেই'}</p>
+                    </div>
+                `;
+            }
+
+            const filteredUsers = usersDB.filter(u => {
+                const vInfo = vehiclesDB[u.phone] || JSON.parse(localStorage.getItem(`veh_info_${u.phone}`) || '{}');
+                const carStr = `${vInfo.carNo || ''} ${vInfo.serial || ''} ${vInfo.owner || ''}`.toLowerCase();
+                return u.phone.includes(searchQuery) || (u.name && u.name.toLowerCase().includes(searchQuery)) || carStr.includes(searchQuery);
             });
+
+            let adminHtml = '';
+            filteredUsers.forEach(user => {
+                const userTrips = tripsDB.filter(t => t.userPhone === user.phone);
+                const vehInfo = vehiclesDB[user.phone] || JSON.parse(localStorage.getItem(`veh_info_${user.phone}`)) || { carNo: "নেই", serial: "নেই", driver: "তথ্য নেই", owner: "তথ্য নেই", extraCars: [] };
+                const pkgInfo = getUserPackageInfo(user.phone);
+                const expInfo = getRemainingDaysInfo(user);
+
+                const pendingPay = paymentsDB.find(p => p.phone === user.phone && p.status === 'pending');
+                const isLockedOut = (Number(user.failedAttempts) || 0) >= 5;
+                const extraCarCount = Array.isArray(vehInfo.extraCars) ? vehInfo.extraCars.length : 0;
+                const pkgHistory = Array.isArray(user.packageHistory) ? user.packageHistory : [];
+                const prevPkg = pkgHistory.length > 0 ? pkgHistory[pkgHistory.length - 1] : null;
+
+                let totalTripRent = 0;
+                userTrips.forEach(t => totalTripRent += t.rent);
+
+                const remDaysBadge = expInfo.remDays > 0
+                    ? `<strong class="text-green-700">${expInfo.remDays} দিন বাকি</strong>`
+                    : `<strong class="text-red-600">${user.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</strong>`;
+
+                const revertBtnHtml = prevPkg
+                    ? `<button type="button" onclick="revertUserPackage('${user.phone}')" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold shadow" title="আগের প্যাকেজ: ${prevPkg.activePackage || 'ট্রায়াল'}">↩ আগের প্যাকেজে ফেরান (${prevPkg.activePackage || 'ট্রায়াল'})</button>`
+                    : `<button type="button" disabled class="bg-gray-300 text-gray-600 px-2 py-0.5 rounded text-[10px] font-bold cursor-not-allowed">↩ আগের প্যাকেজ নেই</button>`;
+
+                adminHtml += `
+                    <div class="bg-white border rounded p-3 shadow-sm text-xs space-y-2">
+                        <div class="flex justify-between items-start border-b pb-2 gap-2">
+                            <div>
+                                <strong class="text-purple-900 text-sm font-bold">${user.name}</strong> (${user.phone})
+                                <p class="text-[11px] text-purple-900 font-bold">প্যানেল/প্যাকেজ: <span class="bg-purple-100 px-1.5 py-0.5 rounded">${pkgInfo.pkgName}</span> | মেয়াদ: ${remDaysBadge}</p>
+                                <p class="text-[11px] text-gray-700">গাড়ি সীমা: <strong>${pkgInfo.maxVehicles}টি</strong> (অতিরিক্ত যুক্ত: ${extraCarCount}টি)</p>
+                                <p class="text-[11px] text-blue-800 font-bold">পাসওয়ার্ড (পিন): ${user.pass || 'নেই'}</p>
+                                <p class="text-[11px] text-gray-700 mt-0.5">গাড়ির নম্বর: <strong>${vehInfo.carNo}</strong> | সিরিয়াল: <strong>${vehInfo.serial}</strong></p>
+                                <p class="text-[11px] text-gray-700">মালিক: <strong>${vehInfo.owner}</strong> | ড্রাইভার: <strong>${vehInfo.driver}</strong></p>
+                                
+                                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-bold">প্যাকেজ সেট করুন:</span>
+                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '১/ মাসিক প্যাকেজ - ২০ টাকা', 1, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">১/ ২০৳ (৩০ দিন)</button>
+                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '২/ এক বছরের প্যাকেজ - ২৪০ টাকা', 2, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">২/ ২৪০৳ (৩৬৫ দিন)</button>
+                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা', 3, 3)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">৩/ ৪৮০৳ (৭৩০ দিন, ৩ গাড়ি)</button>
+                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '৪/ তিন বছরের প্যাকেজ VIP - ৭২০ টাকা (৫ বছর মেয়াদ)', 4, 10)" class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded text-[10px] font-bold">৪/ VIP ৭২০৳ (১৮২৫ দিন, ১০ গাড়ি)</button>
+                                    ${revertBtnHtml}
+                                </div>
+
+                                <div class="mt-1 flex items-center space-x-2">
+                                    <span class="text-[10px] font-bold">অ্যাকাউন্ট অন/অফ:</span>
+                                    <button type="button" onclick="toggleManualActive('${user.phone}', ${!user.manualActive})" class="px-2 py-0.5 rounded text-[10px] font-bold ${user.manualActive ? 'bg-green-600 text-white' : 'bg-gray-400 text-white'}">
+                                        ${user.manualActive ? 'ON (চালু)' : 'OFF (বন্ধ)'}
+                                    </button>
+                                </div>
+
+                                <div class="mt-1 flex items-center space-x-2">
+                                    <span class="text-[10px] font-bold">লোন/বিল শর্ত ছাড়:</span>
+                                    <button type="button" onclick="toggleLoanOneMonthRule('${user.phone}', ${!user.loanEligibleOverride})" class="px-2 py-0.5 rounded text-[10px] font-bold ${user.loanEligibleOverride ? 'bg-amber-600 text-white' : 'bg-blue-700 text-white'}">
+                                        ${user.loanEligibleOverride ? 'OFF (ছাড় চালু)' : 'ON (প্যাকেজ শর্ত সক্রিয়)'}
+                                    </button>
+                                </div>
+
+                                ${isLockedOut ? `<p class="text-[11px] text-red-600 font-bold mt-1">⚠️ লক! <button type="button" onclick="adminResetUser('${user.phone}')" class="bg-amber-600 text-white px-1.5 py-0.5 rounded ml-1">আনলক</button></p>` : ''}
+                                ${pendingPay ? `<p class="text-[11px] text-amber-600 font-bold mt-1">পেমেন্ট (${pendingPay.packageName || '২০৳'}): (${pendingPay.senderNo}), TrxID: (${pendingPay.trxId}) <button type="button" onclick="approvePayment(${pendingPay.id})" class="bg-green-600 text-white px-1.5 py-0.5 rounded ml-1">অ্যাপ্রুভ</button></p>` : ''}
+                            </div>
+                            <div class="text-right space-y-1 shrink-0">
+                                <span class="bg-purple-100 text-purple-900 text-[11px] font-bold px-2 py-1 rounded block">ট্রিপ: ${userTrips.length} টি | আয়: ৳${totalTripRent}</span>
+                                <button type="button" onclick="adminChangePassword('${user.phone}')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold block w-full"><i class="fa-solid fa-key"></i> পাসওয়ার্ড বদল</button>
+                                <button type="button" onclick="adminDeleteUser('${user.phone}')" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold block w-full"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            adminContainer.innerHTML = adminHtml;
         }
 
         function adminAssignPackage(phone, pkgName, tier, slots) {
@@ -3332,7 +3398,7 @@
             existingHistory.push(snapshot);
             if (existingHistory.length > 10) existingHistory.shift();
 
-            db.ref('users/' + phone).update({
+            const patch = {
                 activePackage: pkgName,
                 packageTier: tier,
                 packageStartDate: nowTime,
@@ -3340,9 +3406,12 @@
                 extraVehicleSlots: slots,
                 manualActive: true,
                 packageHistory: existingHistory
-            }).then(() => {
+            };
+            Object.assign(targetUser, patch);
+            renderAdminPanel(false);
+
+            db.ref('users/' + phone).update(patch).then(() => {
                 alert(`কাস্টমারের জন্য "${pkgName}" ও ${slots}টি গাড়ির সুবিধা চালু করা হয়েছে! (ভুল হলে "↩ আগের প্যাকেজে ফেরান" বাটনে ক্লিক করুন)`);
-                renderAdminPanel();
             });
         }
 
@@ -3361,7 +3430,7 @@
                 return;
             }
 
-            db.ref('users/' + phone).update({
+            const patch = {
                 activePackage: prevState.activePackage,
                 packageTier: prevState.packageTier,
                 extraVehicleSlots: prevState.extraVehicleSlots,
@@ -3369,94 +3438,70 @@
                 cycleStartDate: prevState.cycleStartDate,
                 manualActive: prevState.manualActive,
                 packageHistory: history
-            }).then(() => {
-                if (currentUser && currentUser.phone === phone) {
-                    currentUser = {
-                        ...currentUser,
-                        activePackage: prevState.activePackage,
-                        packageTier: prevState.packageTier,
-                        extraVehicleSlots: prevState.extraVehicleSlots,
-                        packageStartDate: prevState.packageStartDate,
-                        cycleStartDate: prevState.cycleStartDate,
-                        manualActive: prevState.manualActive,
-                        packageHistory: history
-                    };
-                    localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                }
+            };
+            Object.assign(targetUser, patch);
+            renderAdminPanel(false);
+
+            db.ref('users/' + phone).update(patch).then(() => {
                 alert(`✓ কাস্টমারকে আগের প্যাকেজ "${prevState.activePackage}" এ ফিরিয়ে নেওয়া হয়েছে!`);
-                renderAdminPanel();
             });
         }
 
         function toggleManualActive(phone, status) {
-            db.ref('users/' + phone + '/manualActive').set(status).then(() => {
-                alert('অ্যাকাউন্ট স্ট্যাটাস আপডেট করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const targetUser = usersDB.find(u => u.phone === phone);
+            if (targetUser) targetUser.manualActive = status;
+            renderAdminPanel(false);
+            db.ref('users/' + phone + '/manualActive').set(status);
         }
 
         function toggleLoanOneMonthRule(phone, isBypassed) {
-            db.ref('users/' + phone + '/loanEligibleOverride').set(isBypassed).then(() => {
-                const targetUser = usersDB.find(u => u.phone === phone);
-                if (targetUser) targetUser.loanEligibleOverride = isBypassed;
-                if (currentUser && currentUser.phone === phone) {
-                    currentUser.loanEligibleOverride = isBypassed;
-                    localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                }
-                alert(isBypassed
-                    ? 'এই কাস্টমারের জন্য প্যাকেজ শর্ত ছাড় OFF (ওভাররাইড চালু) করা হয়েছে!'
-                    : 'এই কাস্টমারের জন্য প্যাকেজ শর্ত ON করা হয়েছে!'
-                );
-                renderAdminPanel();
-            });
+            const targetUser = usersDB.find(u => u.phone === phone);
+            if (targetUser) targetUser.loanEligibleOverride = isBypassed;
+            renderAdminPanel(false);
+            db.ref('users/' + phone + '/loanEligibleOverride').set(isBypassed);
         }
 
         function approveLoan(id) {
             const approvalTime = new Date().getTime();
-            db.ref('loans/' + id).update({ status: 'approved', approvalTime }).then(() => {
-                alert('লোন অনুমোদিত হয়েছে!');
-                renderAdminPanel();
-            });
+            const target = loansDB.find(l => String(l.id) === String(id));
+            if (target) { target.status = 'approved'; target.approvalTime = approvalTime; }
+            renderAdminPanel(false);
+            db.ref('loans/' + id).update({ status: 'approved', approvalTime });
         }
+
         function rejectLoan(id) {
             const reason = prompt('লোন আবেদন বাতিল করার কারণ লিখুন (যেমন: ছবি খারাপ, বাইরে আসে নাই, ভাই তাদের সমস্যা):');
             if (reason === null) return;
             const cleanReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
             const rejectedTime = new Date().toLocaleString();
-
-            db.ref('loans/' + id).update({
-                status: 'rejected',
-                rejectReason: cleanReason,
-                rejectedTime
-            }).then(() => {
-                alert('লোন আবেদন বাতিল করা হয়েছে এবং কারণ কাস্টমারের ওখানে পাঠানো হয়েছে!');
-                renderAdminPanel();
-            });
+            const target = loansDB.find(l => String(l.id) === String(id));
+            if (target) { target.status = 'rejected'; target.rejectReason = cleanReason; target.rejectedTime = rejectedTime; }
+            renderAdminPanel(false);
+            db.ref('loans/' + id).update({ status: 'rejected', rejectReason: cleanReason, rejectedTime });
         }
+
         function clearLoan(id) {
-            db.ref('loans/' + id).update({ status: 'paid', paidTime: new Date().toLocaleString() }).then(() => {
-                alert('লোন পেইড (Paid) করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const paidTime = new Date().toLocaleString();
+            const target = loansDB.find(l => String(l.id) === String(id));
+            if (target) { target.status = 'paid'; target.paidTime = paidTime; }
+            renderAdminPanel(false);
+            db.ref('loans/' + id).update({ status: 'paid', paidTime });
         }
 
         function markRechargeDone(id) {
-            db.ref('recharges/' + id).update({ status: 'completed', completedTime: new Date().toLocaleString() }).then(() => {
-                alert('ফ্লেক্সিলোড সম্পন্ন মার্ক করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const completedTime = new Date().toLocaleString();
+            const target = rechargesDB.find(r => String(r.id) === String(id));
+            if (target) { target.status = 'completed'; target.completedTime = completedTime; }
+            renderAdminPanel(false);
+            db.ref('recharges/' + id).update({ status: 'completed', completedTime });
         }
 
         function clearRechargePaid(id) {
             const nowStr = new Date().toLocaleString();
-            db.ref('recharges/' + id).update({
-                status: 'paid',
-                completedTime: nowStr,
-                paidTime: nowStr
-            }).then(() => {
-                alert('ফ্লেক্সিলোড পেইড (Paid) করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const target = rechargesDB.find(r => String(r.id) === String(id));
+            if (target) { target.status = 'paid'; target.completedTime = nowStr; target.paidTime = nowStr; }
+            renderAdminPanel(false);
+            db.ref('recharges/' + id).update({ status: 'paid', completedTime: nowStr, paidTime: nowStr });
         }
 
         function rejectRecharge(id) {
@@ -3464,55 +3509,46 @@
             if (reason === null) return;
             const cleanReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
             const rejectedTime = new Date().toLocaleString();
-
-            db.ref('recharges/' + id).update({
-                status: 'rejected',
-                rejectReason: cleanReason,
-                rejectedTime
-            }).then(() => {
-                alert('ফ্লেক্সিলোড বাতিল করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const target = rechargesDB.find(r => String(r.id) === String(id));
+            if (target) { target.status = 'rejected'; target.rejectReason = cleanReason; target.rejectedTime = rejectedTime; }
+            renderAdminPanel(false);
+            db.ref('recharges/' + id).update({ status: 'rejected', rejectReason: cleanReason, rejectedTime });
         }
 
         function markBillDone(id) {
-            db.ref('bills/' + id).update({ status: 'completed', completedTime: new Date().toLocaleString() }).then(() => {
-                alert('BPDB বিদ্যুৎ বিল সম্পন্ন মার্ক করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const completedTime = new Date().toLocaleString();
+            const target = billsDB.find(b => String(b.id) === String(id));
+            if (target) { target.status = 'completed'; target.completedTime = completedTime; }
+            renderAdminPanel(false);
+            db.ref('bills/' + id).update({ status: 'completed', completedTime });
         }
 
         function clearBillPaid(id) {
             const nowStr = new Date().toLocaleString();
-            db.ref('bills/' + id).update({
-                status: 'paid',
-                completedTime: nowStr,
-                paidTime: nowStr
-            }).then(() => {
-                alert('BPDB বিদ্যুৎ বিল পেইড (Paid) করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const target = billsDB.find(b => String(b.id) === String(id));
+            if (target) { target.status = 'paid'; target.completedTime = nowStr; target.paidTime = nowStr; }
+            renderAdminPanel(false);
+            db.ref('bills/' + id).update({ status: 'paid', completedTime: nowStr, paidTime: nowStr });
         }
 
         function rejectBill(id) {
             const reason = prompt('বিদ্যুৎ বিল বাতিল করার কারণ লিখুন:');
             if (reason === null) return;
             const cleanReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
-            db.ref('bills/' + id).update({
-                status: 'rejected',
-                rejectReason: cleanReason,
-                rejectedTime: new Date().toLocaleString()
-            }).then(() => {
-                alert('বিদ্যুৎ বিল বাতিল করা হয়েছে!');
-                renderAdminPanel();
-            });
+            const rejectedTime = new Date().toLocaleString();
+            const target = billsDB.find(b => String(b.id) === String(id));
+            if (target) { target.status = 'rejected'; target.rejectReason = cleanReason; target.rejectedTime = rejectedTime; }
+            renderAdminPanel(false);
+            db.ref('bills/' + id).update({ status: 'rejected', rejectReason: cleanReason, rejectedTime });
         }
 
         function approvePayment(paymentId) {
             const pay = paymentsDB.find(p => p.id == paymentId);
             if(pay) {
+                pay.status = 'approved';
                 const targetUser = usersDB.find(u => u.phone === pay.phone) || {};
                 const approvalTime = new Date().getTime();
+                pay.approvalTime = approvalTime;
                 const pkgName = pay.packageName || '১/ মাসিক প্যাকেজ - ২০ টাকা';
                 let tier = 1;
                 let slots = 1;
@@ -3531,37 +3567,44 @@
                     savedAt: new Date().toLocaleString()
                 });
 
+                const userPatch = {
+                    cycleStartDate: approvalTime,
+                    packageStartDate: approvalTime,
+                    paidCycleStart: approvalTime,
+                    activePackage: pkgName,
+                    packageTier: tier,
+                    extraVehicleSlots: slots,
+                    manualActive: false,
+                    packageHistory: existingHistory
+                };
+                Object.assign(targetUser, userPatch);
+                renderAdminPanel(false);
+
                 db.ref('payments/' + paymentId).update({ status: 'approved', approvalTime }).then(() => {
-                    return db.ref('users/' + pay.phone).update({
-                        cycleStartDate: approvalTime,
-                        packageStartDate: approvalTime,
-                        paidCycleStart: approvalTime,
-                        activePackage: pkgName,
-                        packageTier: tier,
-                        extraVehicleSlots: slots,
-                        manualActive: false,
-                        packageHistory: existingHistory
-                    });
+                    return db.ref('users/' + pay.phone).update(userPatch);
                 }).then(() => {
-                    renderAdminPanel();
                     alert('পেমেন্ট রিসিভ ও অ্যাপ্রুভ করা হয়েছে! প্যাকেজ, মেয়াদ ও কাউন্টার আপডেট হয়েছে।');
                 });
             }
         }
 
         function adminResetUser(phone) {
+            const targetUser = usersDB.find(u => u.phone === phone);
+            if (targetUser) targetUser.failedAttempts = 0;
+            renderAdminPanel(false);
             db.ref('users/' + phone).update({ failedAttempts: 0 }).then(() => {
                 alert('অ্যাকাউন্ট আনলক করা হয়েছে!');
-                renderAdminPanel();
             });
         }
 
         function adminChangePassword(phone) {
             const newPass = prompt('নতুন ৪ সংখ্যার পাসওয়ার্ড দিন:');
             if (newPass && newPass.length === 4) {
+                const targetUser = usersDB.find(u => u.phone === phone);
+                if (targetUser) { targetUser.pass = newPass; targetUser.failedAttempts = 0; }
+                renderAdminPanel(false);
                 db.ref('users/' + phone).update({ pass: newPass, failedAttempts: 0 }).then(() => {
                     alert('পাসওয়ার্ড পরিবর্তিত হয়েছে!');
-                    renderAdminPanel();
                 });
             } else {
                 alert('সঠিক ৪ সংখ্যার পাসওয়ার্ড দিন।');
@@ -3570,9 +3613,10 @@
 
         function adminDeleteUser(phone) {
             if (confirm('⚠️ সত্যিই এই কাস্টমার ডিলিট করতে চান?')) {
+                usersDB = usersDB.filter(u => u.phone !== phone);
+                renderAdminPanel(false);
                 db.ref('users/' + phone).remove().then(() => {
                     alert('ডিলিট সম্পন্ন!');
-                    renderAdminPanel();
                 });
             }
         }
