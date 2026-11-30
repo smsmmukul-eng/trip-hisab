@@ -1440,15 +1440,24 @@
 
             setupRealtimeMessageListener();
 
-            fetchAllFirebaseData(() => {
-                if (currentUser) {
-                    recordUserVisit(currentUser.phone);
-                    checkSubscriptionAndRender();
+            if (currentUser) {
+                if (currentUser.phone === ADMIN_PHONE) {
+                    showView('admin');
                 } else {
-                    showView('auth');
+                    showView('dashboard');
+                    recordUserVisit(currentUser.phone);
                 }
-                applyGlobalLockOverlay();
-            });
+                fetchAllFirebaseData(() => {
+                    checkSubscriptionAndRender();
+                    if (currentUser && currentUser.phone === ADMIN_PHONE && activeViewName === 'admin') {
+                        renderAdminPanel(false);
+                    }
+                });
+            } else {
+                showView('auth');
+                fetchAllFirebaseData(() => {});
+            }
+            applyGlobalLockOverlay();
         };
 
         function recordUserVisit(phone) {
@@ -2102,12 +2111,16 @@
                 if (user) {
                     currentUser = user;
                     localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+                    showView('dashboard');
                     recordUserVisit(currentUser.phone);
-                    alert('✓ ফিঙ্গারপ্রিন্ট যাচাই সফল!');
-                    fetchAllFirebaseData(checkSubscriptionAndRender);
+                    fetchAllFirebaseData(() => {
+                        checkSubscriptionAndRender();
+                    });
                 } else {
                     alert('সেভ করা অ্যাকাউন্টটি পাওয়া যায়নি।');
                 }
+            }).catch(() => {
+                alert('নেটওয়ার্ক সমস্যা হচ্ছে, আবার চেষ্টা করুন।');
             });
         }
 
@@ -2195,11 +2208,13 @@
             usersDB.push(newUser);
             currentUser = newUser;
             localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+            showView('dashboard');
             recordUserVisit(phone);
 
             db.ref('users/' + phone).set(newUser).then(() => {
-                alert('রেজিস্ট্রেশন সফল! প্রথম দিন থেকে ৫ দিন ফ্রি ট্রায়াল কাউন্টার চালু হলো।');
-                checkSubscriptionAndRender();
+                fetchAllFirebaseData(() => {
+                    checkSubscriptionAndRender();
+                });
             });
         }
 
@@ -2208,6 +2223,7 @@
             const phone = document.getElementById('loginPhone').value.trim();
             const pass = document.getElementById('loginPass').value.trim();
             const rememberMe = document.getElementById('rememberMeCheck').checked;
+            const submitBtn = document.getElementById('loginSubmitBtn');
 
             if (rememberMe) localStorage.setItem('trip_saved_phone', phone);
             else localStorage.removeItem('trip_saved_phone');
@@ -2215,14 +2231,21 @@
             if (phone === ADMIN_PHONE && pass === ADMIN_PASS) {
                 currentUser = { name: "এডমিন (মুকুল)", phone: ADMIN_PHONE, regDate: new Date().getTime() };
                 localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                fetchAllFirebaseData(() => showView('admin'));
+                showView('admin');
+                fetchAllFirebaseData(() => renderAdminPanel(false));
                 return;
             }
 
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = "লগইন হচ্ছে...";
+            }
+
             db.ref('users/' + phone).once('value').then(snapshot => {
-                let user = snapshot.val();
+                const user = snapshot.val();
 
                 if (!user) {
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "লগইন করুন"; }
                     alert('এই নম্বর দিয়ে কোনো রেজিস্ট্রেশন করা হয়নি! প্রথমে রেজিস্ট্রেশন করুন।');
                     switchAuthTab('register');
                     return;
@@ -2230,6 +2253,7 @@
 
                 const currentFailed = Number(user.failedAttempts) || 0;
                 if (currentFailed >= 5) {
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "লগইন করুন"; }
                     showView('lockout');
                     return;
                 }
@@ -2238,17 +2262,27 @@
                     user.failedAttempts = 0;
                     currentUser = user;
                     localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "লগইন করুন"; }
+
+                    // সাথে সাথে ইউজারকে ঢুকিয়ে দিন, বাকি ডাটা ব্যাকগ্রাউন্ডে সিঙ্ক হবে
+                    showView('dashboard');
                     recordUserVisit(phone);
-                    db.ref('users/' + phone).update({ failedAttempts: 0 });
-                    fetchAllFirebaseData(checkSubscriptionAndRender);
+                    db.ref('users/' + phone).update({ failedAttempts: 0 }).catch(() => {});
+                    fetchAllFirebaseData(() => {
+                        checkSubscriptionAndRender();
+                    });
                 } else {
                     const newFailed = currentFailed + 1;
+                    if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "লগইন করুন"; }
                     db.ref('users/' + phone).update({ failedAttempts: newFailed }).then(() => {
                         const remaining = 5 - newFailed;
                         if (remaining <= 0) showView('lockout');
                         else alert(`ভুল পাসওয়ার্ড! আর ${remaining} বার ভুল করলে অ্যাকাউন্ট লক হয়ে যাবে।`);
                     });
                 }
+            }).catch(() => {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = "লগইন করুন"; }
+                alert('নেটওয়ার্ক সমস্যা হচ্ছে, আবার চেষ্টা করুন।');
             });
         }
 
@@ -2272,7 +2306,10 @@
             }
             const expInfo = getRemainingDaysInfo(currentUser);
             if (expInfo.isExpired) showView('locked');
-            else showView('dashboard');
+            else {
+                if (activeViewName === 'dashboard') refreshLinkedStates();
+                else showView('dashboard');
+            }
         }
 
         function openPackageRequestModal() {
@@ -3589,10 +3626,7 @@
                                     <p class="text-[10px] text-gray-500">${item.meta}</p>
                                     ${item.repayTrxId ? `<p class="text-[10px] text-green-800 font-bold">TrxID: ${item.repayTrxId} (${item.repayMethod || ''})</p>` : ''}
                                 </div>
-                                <div class="text-right shrink-0 space-y-1">
-                                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold block">কমপ্লিট</span>
-                                    <button type="button" onclick="deleteCompletedRecord('${item.kind}', ${item.id})" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">ডিলিট</button>
-                                </div>
+                                <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold shrink-0">পেইড (Paid)</span>
                             </div>
                         </div>
                     `).join('');
@@ -3600,519 +3634,433 @@
             }
 
             if (recordsBox) {
-                if (overdueLoans.length > 0) {
-                    recordsBox.innerHTML = `<div class="bg-red-50 border border-red-300 p-2 rounded space-y-1"><p class="font-bold text-red-700 text-[11px]">⚠️ ৭ দিন অতিক্রান্ত বকেয়া হিসাব (${overdueLoans.length}টি):</p>${overdueLoans.map(l => `<p class="text-[10px] text-red-900">• ${l.name} (${l.phone}) — ৳${l.totalPayable}</p>`).join('')}</div>`;
-                } else {
-                    recordsBox.innerHTML = '';
-                }
-            }
-
-            if (usersDB.length === 0) {
-                adminContainer.innerHTML = `<p class="text-gray-500 text-center py-4 text-xs">কোনো কাস্টমার পাওয়া যায়নি।</p>`;
-                return;
-            }
-
-            const filteredUsers = searchQuery
-                ? usersDB.filter(u => {
-                    const v = vehiclesDB[u.phone] || {};
-                    return (u.name || '').toLowerCase().includes(searchQuery) ||
-                           (u.phone || '').toLowerCase().includes(searchQuery) ||
-                           (v.carNo || '').toLowerCase().includes(searchQuery) ||
-                           (v.serial || '').toLowerCase().includes(searchQuery);
-                })
-                : usersDB;
-
-            if (filteredUsers.length === 0) {
-                adminContainer.innerHTML = `<p class="text-gray-500 text-center py-4 text-xs">সার্চ অনুযায়ী কোনো কাস্টমার পাওয়া যায়নি।</p>`;
-                return;
-            }
-
-            filteredUsers.forEach(user => {
-                const expInfo = getRemainingDaysInfo(user);
-                const isExpired = expInfo.isExpired;
-                const pkgInfo = getUserPackageInfo(user.phone);
-                const vInfo = vehiclesDB[user.phone] || {};
-                const prevPkgName = user.previousPackage || "";
-
-                const statusBadge = isExpired
-                    ? `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold text-[10px]">মেয়াদোত্তীর্ণ (${expInfo.remDays} দিন)</span>`
-                    : `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold text-[10px]">সক্রিয় (${expInfo.remDays} দিন বাকি)</span>`;
-
-                const userPayments = paymentsDB.filter(p => p.phone === user.phone && p.status === 'pending');
-                let payHtml = '';
-                userPayments.forEach(p => {
-                    payHtml += `
-                        <div class="bg-amber-50 p-2 rounded border border-amber-300 text-[10px] mt-1.5 flex justify-between items-center gap-2">
-                            <div>
-                                <p class="font-bold text-amber-900">প্যাকেজ রিকোয়েস্ট: ${p.packageName || 'মাসিক - ২০ টাকা'}</p>
-                                <p>সেন্ডার: <strong>${p.senderNo}</strong> | TrxID: <strong class="text-red-700">${p.trxId}</strong></p>
+                recordsBox.innerHTML = `
+                    <div class="bg-red-50 p-2 rounded border border-red-200">
+                        <p class="font-bold text-red-900 text-xs">মেয়াদোত্তীর্ণ লোন (৭ দিন পার): ${overdueLoans.length} জন</p>
+                        ${overdueLoans.length === 0 ? `<p class="text-[11px] text-gray-500">কোনো মেয়াদোত্তীর্ণ লোন নেই।</p>` : overdueLoans.map(l => `
+                            <div class="bg-white p-1.5 rounded border mt-1 flex justify-between items-center text-[11px]">
+                                <span><strong>${l.name}</strong> (${l.phone}) — ৳${l.totalPayable}</span>
+                                <button type="button" onclick="clearLoan(${l.id})" class="bg-green-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">পেইড</button>
                             </div>
-                            <div class="flex gap-1 shrink-0">
-                                <button type="button" onclick="approvePayment('${user.phone}', ${p.id})" class="bg-green-600 text-white px-2 py-1 rounded font-bold">অ্যাপ্রুভ</button>
-                                <button type="button" onclick="rejectPayment('${user.phone}', ${p.id})" class="bg-red-600 text-white px-2 py-1 rounded font-bold">বাতিল</button>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                const safePhoneId = String(user.phone).replace(/[^a-zA-Z0-9_-]/g, '_');
-
-                adminContainer.innerHTML += `
-                    <div class="bg-white border p-3 rounded-lg text-xs shadow-sm space-y-2">
-                        <div class="flex justify-between items-start gap-2">
-                            <div>
-                                <p class="font-bold text-purple-950 text-sm">${user.name} (${user.phone})</p>
-                                <p class="text-[11px] text-indigo-900 font-bold">🔑 পাসওয়ার্ড (পিন): <span class="bg-indigo-100 px-1.5 py-0.5 rounded text-purple-950">${user.pass || 'নেই'}</span> | ভুল চেষ্টা: ${Number(user.failedAttempts) || 0}/5</p>
-                                <p class="text-[11px] text-gray-700">গাড়ি: <strong>${vInfo.carNo || 'নেই'}</strong> | সিরিয়াল: <strong>${vInfo.serial || 'নেই'}</strong></p>
-                                <p class="text-[11px] text-purple-800 font-bold">প্যাকেজ: ${pkgInfo.pkgName} (গাড়ি সীমা: ${pkgInfo.maxVehicles}টি, বোনাস দিন: ${expInfo.bonusDays}, লিমিট সমন্বয়: ${Number(user.customLimitBonus) || 0}৳)</p>
-                            </div>
-                            <div class="text-right space-y-1 shrink-0">
-                                ${statusBadge}
-                                <button type="button" onclick="deleteCustomerAccount('${user.phone}')" class="block ml-auto bg-red-700 text-white px-2 py-0.5 rounded text-[10px] font-bold hover:bg-red-800">
-                                    <i class="fa-solid fa-trash"></i> ডিলিট
-                                </button>
-                            </div>
-                        </div>
-
-                        ${payHtml}
-
-                        <!-- Change Password / PIN -->
-                        <div class="flex items-center gap-1.5 bg-indigo-50 p-1.5 rounded border border-indigo-200">
-                            <span class="text-[10px] font-bold text-indigo-950 shrink-0">নতুন পিন:</span>
-                            <input type="text" id="newPass_${safePhoneId}" maxlength="4" value="${user.pass || ''}" placeholder="৪ সংখ্যা" class="flex-1 p-1 border rounded bg-white text-[11px]">
-                            <button type="button" onclick="changeCustomerPass('${user.phone}', '${safePhoneId}')" class="bg-indigo-700 text-white px-2.5 py-1 rounded text-[10px] font-bold shrink-0">পিন বদল</button>
-                        </div>
-
-                        <!-- Package Selector & Revert -->
-                        <div class="flex items-center gap-1.5 bg-purple-50 p-1.5 rounded border border-purple-200 flex-wrap">
-                            <select id="pkgSelect_${safePhoneId}" class="flex-1 min-w-[140px] p-1 border rounded bg-white text-[10px]">
-                                <option value="ফ্রি ট্রায়াল (৫ দিন)|0" ${pkgInfo.tier === 0 ? 'selected' : ''}>ফ্রি ট্রায়াল (৫ দিন)</option>
-                                <option value="মাসিক প্যাকেজ - ২০ টাকা|1" ${pkgInfo.tier === 1 ? 'selected' : ''}>১/ মাসিক প্যাকেজ - ২০ টাকা</option>
-                                <option value="১ বছরের প্যাকেজ - ২৪০ টাকা|2" ${pkgInfo.tier === 2 ? 'selected' : ''}>২/ এক বছরের প্যাকেজ - ২৪০ টাকা</option>
-                                <option value="২ বছরের প্যাকেজ - ৪৮০ টাকা|3" ${pkgInfo.tier === 3 ? 'selected' : ''}>৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা</option>
-                                <option value="৩ বছরের প্যাকেজ VIP - ৭২০ টাকা (৫ বছর মেয়াদ)|4" ${pkgInfo.tier === 4 ? 'selected' : ''}>৪/ VIP প্যাকেজ - ৭২০ টাকা (৫ বছর)</option>
-                            </select>
-                            <button type="button" onclick="adminAssignPackage('${user.phone}', '${safePhoneId}')" class="bg-purple-700 text-white px-2.5 py-1 rounded text-[10px] font-bold">প্যাকেজ সেট</button>
-                            ${prevPkgName ? `<button type="button" onclick="revertCustomerPackage('${user.phone}')" class="bg-amber-600 text-white px-2 py-1 rounded text-[10px] font-bold" title="আগের প্যাকেজ: ${prevPkgName}">প্যাকেজ রিভার্ট</button>` : ''}
-                        </div>
-
-                        <!-- Bonus Days & Limit Adjustment -->
-                        <div class="grid grid-cols-2 gap-1.5 bg-gray-50 p-1.5 rounded border">
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="bonusDays_${safePhoneId}" placeholder="+/- দিন" class="w-16 p-1 border rounded bg-white text-[10px]">
-                                <button type="button" onclick="adjustCustomerBonusDays('${user.phone}', '${safePhoneId}')" class="bg-blue-700 text-white px-2 py-1 rounded text-[10px] font-bold">দিন সেট</button>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="limitAdj_${safePhoneId}" placeholder="+/- ৳ লিমিট" class="w-16 p-1 border rounded bg-white text-[10px]">
-                                <button type="button" onclick="adjustCustomerLimit('${user.phone}', '${safePhoneId}')" class="bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-bold">লিমিট সেট</button>
-                            </div>
-                        </div>
-
-                        <div class="flex gap-1.5 flex-wrap pt-1">
-                            <button type="button" onclick="toggleLock('${user.phone}')" class="${isExpired ? 'bg-green-600' : 'bg-red-600'} text-white px-2.5 py-1 rounded text-[10px] font-bold">
-                                ${isExpired ? 'আনলক / চালু করুন' : 'লক / মেয়াদ শেষ করুন'}
-                            </button>
-                            <button type="button" onclick="resetFailedPin('${user.phone}')" class="bg-amber-600 text-white px-2.5 py-1 rounded text-[10px] font-bold">পিন লক খুলুন</button>
-                            <button type="button" onclick="toggleLoanOverride('${user.phone}')" class="bg-teal-700 text-white px-2.5 py-1 rounded text-[10px] font-bold">
-                                ${user.loanEligibleOverride ? 'নোট অনুমতি বন্ধ' : 'নোট অনুমতি দিন'}
-                            </button>
-                        </div>
+                        `).join('')}
                     </div>
                 `;
+            }
+
+            const filteredUsers = usersDB.filter(u => {
+                if (!searchQuery) return true;
+                const v = vehiclesDB[u.phone] || {};
+                return (
+                    (u.name || '').toLowerCase().includes(searchQuery) ||
+                    (u.phone || '').toLowerCase().includes(searchQuery) ||
+                    (v.carNo || '').toLowerCase().includes(searchQuery) ||
+                    (v.serial || '').toLowerCase().includes(searchQuery) ||
+                    (u.activePackage || '').toLowerCase().includes(searchQuery)
+                );
+            });
+
+            filteredUsers.forEach(user => {
+                const vInfo = vehiclesDB[user.phone] || {};
+                const expInfo = getRemainingDaysInfo(user);
+                const pkgInfo = getUserPackageInfo(user.phone);
+                const isLocked = expInfo.isExpired;
+                const statusBadge = isLocked
+                    ? `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold text-[10px]">লকড / মেয়াদ শেষ</span>`
+                    : `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold text-[10px]">চালু (${expInfo.remDays > 0 ? expInfo.remDays + ' দিন বাকি' : 'এডমিন চালু'})</span>`;
+
+                const userCard = document.createElement('div');
+                userCard.className = "bg-white border border-purple-200 p-2.5 rounded shadow-sm text-xs space-y-2";
+                userCard.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <p class="font-bold text-gray-900 text-sm">${user.name} <span class="text-purple-700 font-normal text-xs">(${user.phone})</span></p>
+                            <p class="text-[11px] font-bold text-indigo-900">পিন/পাসওয়ার্ড: <span class="bg-yellow-100 px-1.5 py-0.5 rounded text-red-700">${user.pass || 'নেই'}</span> | ভুল চেষ্টা: ${Number(user.failedAttempts) || 0}/5</p>
+                            <p class="text-[10px] text-purple-900 font-bold">প্যাকেজ: ${pkgInfo.pkgName} | গাড়ি সীমা: ${pkgInfo.maxVehicles}টি | বোনাস দিন: ${expInfo.bonusDays} | লিমিট সমন্বয়: ${Number(user.customLimitBonus) || 0}৳</p>
+                            ${vInfo.carNo || vInfo.serial || vInfo.driver ? `<p class="text-[10px] text-gray-600">গাড়ি: <strong>${vInfo.carNo || '-'}</strong> | সিরিয়াল: <strong>${vInfo.serial || '-'}</strong> | ড্রাইভার: <strong>${vInfo.driver || '-'}</strong></p>` : ''}
+                        </div>
+                        <div class="text-right shrink-0">${statusBadge}</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-gray-100">
+                        <button type="button" onclick="changeUserPinAdmin('${user.phone}')" class="bg-amber-600 text-white py-1 px-2 rounded text-[10px] font-bold">
+                            <i class="fa-solid fa-key"></i> পিন পরিবর্তন
+                        </button>
+                        <button type="button" onclick="deleteUserAccountAdmin('${user.phone}')" class="bg-red-700 text-white py-1 px-2 rounded text-[10px] font-bold">
+                            <i class="fa-solid fa-user-xmark"></i> ডিলিট কাস্টমার
+                        </button>
+                        <button type="button" onclick="toggleUserLockAdmin('${user.phone}', ${isLocked})" class="${isLocked ? 'bg-green-600' : 'bg-orange-600'} text-white py-1 px-2 rounded text-[10px] font-bold">
+                            <i class="fa-solid ${isLocked ? 'fa-lock-open' : 'fa-lock'}"></i> ${isLocked ? 'আনলক / চালু করুন' : 'লক / মেয়াদ শেষ করুন'}
+                        </button>
+                        <button type="button" onclick="revertUserPackageAdmin('${user.phone}')" class="bg-purple-800 text-white py-1 px-2 rounded text-[10px] font-bold">
+                            <i class="fa-solid fa-rotate-left"></i> প্যাকেজ পূর্বাবস্থায়
+                        </button>
+                        <button type="button" onclick="addUserDaysAdmin('${user.phone}')" class="bg-blue-700 text-white py-1 px-2 rounded text-[10px] font-bold">
+                            <i class="fa-solid fa-calendar-plus"></i> দিন যোগ/কমান
+                        </button>
+                        <button type="button" onclick="setUserLimitAdmin('${user.phone}')" class="bg-emerald-700 text-white py-1 px-2 rounded text-[10px] font-bold">
+                            <i class="fa-solid fa-sliders"></i> লিমিট কন্ট্রোল
+                        </button>
+                    </div>
+                `;
+                adminContainer.appendChild(userCard);
             });
         }
 
-        function changeCustomerPass(phone, safeId) {
-            const input = document.getElementById('newPass_' + safeId);
-            const newPass = (input ? input.value : '').trim();
-            if (!newPass || newPass.length !== 4) {
-                alert('৪ সংখ্যার পিন লিখুন!');
+        function changeUserPinAdmin(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            const currentPass = u ? (u.pass || '') : '';
+            const newPin = prompt(`${u ? u.name : phone} (${phone}) এর নতুন ৪ সংখ্যার পিন/পাসওয়ার্ড দিন:`, currentPass);
+            if (newPin === null) return;
+            const trimmed = newPin.trim();
+            if (!trimmed) {
+                alert('পিন/পাসওয়ার্ড ফাঁকা রাখা যাবে না!');
                 return;
             }
-            const u = usersDB.find(x => x.phone === phone);
             if (u) {
-                u.pass = newPass;
+                u.pass = trimmed;
                 u.failedAttempts = 0;
             }
             renderAdminPanel(false);
-            db.ref('users/' + phone).update({ pass: newPass, failedAttempts: 0 }).then(() => {
-                alert(`✓ ${phone} নম্বরের নতুন পিন (${newPass}) সেভ হয়েছে!`);
+            db.ref('users/' + phone).update({ pass: trimmed, failedAttempts: 0 }).then(() => {
+                alert('✓ কাস্টমারের পিন/পাসওয়ার্ড আপডেট হয়েছে!');
             });
         }
 
-        function deleteCustomerAccount(phone) {
-            if (!phone || phone === ADMIN_PHONE) return;
+        function deleteUserAccountAdmin(phone) {
             const u = usersDB.find(x => x.phone === phone);
-            const label = u ? `${u.name} (${phone})` : phone;
-            if (!confirm(`আপনি কি নিশ্চিতভাবে কাস্টমার ${label}-এর অ্যাকাউন্ট ডিলিট করতে চান?`)) return;
-
+            if (!confirm(`আপনি কি নিশ্চিতভাবে ${u ? u.name : phone} (${phone}) অ্যাকাউন্টটি ডিলিট করতে চান?`)) return;
             usersDB = usersDB.filter(x => x.phone !== phone);
             delete vehiclesDB[phone];
-            delete usageStatsDB[phone];
             renderAdminPanel(false);
-
-            Promise.all([
-                db.ref('users/' + phone).remove(),
-                db.ref('vehicles/' + phone).remove(),
-                db.ref('usageStats/' + phone).remove()
-            ]).then(() => {
-                alert(`✓ ${label} ডিলিট করা হয়েছে।`);
-            });
+            db.ref('users/' + phone).remove();
+            db.ref('vehicles/' + phone).remove();
         }
 
-        function revertCustomerPackage(phone) {
+        function toggleUserLockAdmin(phone, currentlyLocked) {
             const u = usersDB.find(x => x.phone === phone);
-            if (!u || !u.previousPackage) {
-                alert('আগের কোনো প্যাকেজ রেকর্ড পাওয়া যায়নি।');
-                return;
+            if (!u) return;
+            const nowTime = new Date().getTime();
+            let updates = {};
+            if (currentlyLocked) {
+                u.manualActive = true;
+                u.cycleStartDate = nowTime;
+                u.paidCycleStart = nowTime;
+                u.failedAttempts = 0;
+                updates = { manualActive: true, cycleStartDate: nowTime, paidCycleStart: nowTime, failedAttempts: 0 };
+            } else {
+                u.manualActive = false;
+                u.bonusDays = 0;
+                u.activePackage = "মেয়াদ শেষ / লকড";
+                u.packageTier = 0;
+                u.firstRegDate = nowTime - (10 * 24 * 60 * 60 * 1000);
+                u.regDate = u.firstRegDate;
+                u.cycleStartDate = u.firstRegDate;
+                u.paidCycleStart = u.firstRegDate;
+                u.packageStartDate = u.firstRegDate;
+                updates = {
+                    manualActive: false,
+                    bonusDays: 0,
+                    activePackage: "মেয়াদ শেষ / লকড",
+                    packageTier: 0,
+                    firstRegDate: u.firstRegDate,
+                    regDate: u.regDate,
+                    cycleStartDate: u.cycleStartDate,
+                    paidCycleStart: u.paidCycleStart,
+                    packageStartDate: u.packageStartDate
+                };
             }
-            const restoredPkg = u.previousPackage;
-            const restoredTier = u.previousPackageTier !== undefined ? Number(u.previousPackageTier) : 0;
-            const restoredSlots = restoredTier === 4 ? 10 : (restoredTier === 3 ? 3 : 1);
-
-            u.activePackage = restoredPkg;
-            u.packageTier = restoredTier;
-            u.extraVehicleSlots = restoredSlots;
-            u.previousPackage = "";
-            u.previousPackageTier = 0;
-
-            renderAdminPanel(false);
-            db.ref('users/' + phone).update({
-                activePackage: restoredPkg,
-                packageTier: restoredTier,
-                extraVehicleSlots: restoredSlots,
-                previousPackage: "",
-                previousPackageTier: 0
-            }).then(() => {
-                alert(`✓ ${phone} নম্বরের প্যাকেজ আগের অবস্থায় (${restoredPkg}) ফিরিয়ে আনা হয়েছে!`);
-            });
-        }
-
-        function deletePaymentDoc(paymentId) {
-            if (!confirm('এই পেমেন্ট ডকুমেন্ট/রিকোয়েস্টটি ডিলিট করতে চান?')) return;
-            paymentsDB = paymentsDB.filter(p => String(p.id) !== String(paymentId));
-            renderAdminPanel(false);
-            db.ref('payments/' + paymentId).remove();
-        }
-
-        function adminAssignPackage(phone, safeId) {
-            const selVal = document.getElementById('pkgSelect_' + safeId).value;
-            const [pkgName, tierStr] = selVal.split('|');
-            const tier = Number(tierStr) || 0;
-            const now = new Date().getTime();
-            const slots = tier === 4 ? 10 : (tier === 3 ? 3 : 1);
-
-            const u = usersDB.find(x => x.phone === phone);
-            const prevPkg = u ? (u.activePackage || "ফ্রি ট্রায়াল (৫ দিন)") : "ফ্রি ট্রায়াল (৫ দিন)";
-            const prevTier = u ? getPackageTier(u) : 0;
-
-            const updates = {
-                previousPackage: prevPkg,
-                previousPackageTier: prevTier,
-                activePackage: pkgName,
-                packageTier: tier,
-                packageStartDate: now,
-                cycleStartDate: now,
-                paidCycleStart: now,
-                extraVehicleSlots: slots,
-                manualActive: true,
-                failedAttempts: 0
-            };
-            if (u) Object.assign(u, updates);
             renderAdminPanel(false);
             db.ref('users/' + phone).update(updates).then(() => {
-                alert(`✓ ${phone} নম্বরে "${pkgName}" সেট করা হয়েছে!`);
+                alert(currentlyLocked ? '✓ অ্যাকাউন্ট আনলক ও চালু করা হয়েছে!' : '✓ অ্যাকাউন্ট লক / মেয়াদোত্তীর্ণ করা হয়েছে!');
             });
         }
 
-        function adjustCustomerBonusDays(phone, safeId) {
-            const val = parseInt(document.getElementById('bonusDays_' + safeId).value, 10);
-            if (isNaN(val)) {
-                alert('দিন সংখ্যা লিখুন (যেমন: 10 বা -5)');
+        function revertUserPackageAdmin(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            if (!u) return;
+            const hist = Array.isArray(u.packageHistory) ? [...u.packageHistory] : [];
+            const prev = hist.pop();
+            if (prev) {
+                u.activePackage = prev.activePackage;
+                u.packageTier = prev.packageTier;
+                u.extraVehicleSlots = prev.extraVehicleSlots;
+                u.packageStartDate = prev.packageStartDate;
+                u.packageHistory = hist;
+            } else {
+                u.activePackage = "ফ্রি ট্রায়াল (৫ দিন)";
+                u.packageTier = 0;
+                u.extraVehicleSlots = 1;
+                u.packageHistory = [];
+            }
+            renderAdminPanel(false);
+            db.ref('users/' + phone).update({
+                activePackage: u.activePackage,
+                packageTier: u.packageTier,
+                extraVehicleSlots: u.extraVehicleSlots,
+                packageStartDate: u.packageStartDate || new Date().getTime(),
+                packageHistory: u.packageHistory
+            }).then(() => {
+                alert(`✓ প্যাকেজ পূর্বাবস্থায় ফিরিয়ে আনা হয়েছে: ${u.activePackage}`);
+            });
+        }
+
+        function addUserDaysAdmin(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            if (!u) return;
+            const inputDays = prompt(`${u.name} (${phone}) এর মেয়াদে কত দিন যোগ বা কমাতে চান? (যেমন: 30 বা -5):`, "30");
+            if (inputDays === null) return;
+            const delta = Number(inputDays);
+            if (isNaN(delta)) {
+                alert('সঠিক সংখ্যা দিন!');
                 return;
             }
-            const u = usersDB.find(x => x.phone === phone);
-            const nextBonus = (Number(u?.bonusDays) || 0) + val;
-            if (u) {
-                u.bonusDays = nextBonus;
-                if (nextBonus > 0) u.manualActive = true;
-            }
+            const nowTime = new Date().getTime();
+            const newBonus = (Number(u.bonusDays) || 0) + delta;
+            u.bonusDays = newBonus;
+            u.manualActive = true;
+            if (!u.cycleStartDate) u.cycleStartDate = nowTime;
             renderAdminPanel(false);
-            db.ref('users/' + phone).update({ bonusDays: nextBonus, manualActive: nextBonus > 0 ? true : (u?.manualActive || false) }).then(() => {
-                alert(`✓ বোনাস দিন আপডেট হয়েছে! মোট বোনাস দিন: ${nextBonus} দিন`);
+            db.ref('users/' + phone).update({
+                bonusDays: newBonus,
+                manualActive: true,
+                cycleStartDate: u.cycleStartDate
+            }).then(() => {
+                alert(`✓ ${delta >= 0 ? delta + ' দিন যোগ' : Math.abs(delta) + ' দিন কমানো'} হয়েছে!`);
             });
         }
 
-        function adjustCustomerLimit(phone, safeId) {
-            const val = parseInt(document.getElementById('limitAdj_' + safeId).value, 10);
+        function setUserLimitAdmin(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            if (!u) return;
+            const currentBonus = Number(u.customLimitBonus) || 0;
+            const inputBonus = prompt(`${u.name} (${phone}) এর ফ্লেক্সিলোড/নোট লিমিটে কত টাকা বাড়াতে বা কমাতে চান? (যেমন: 100 বা 0):`, String(currentBonus));
+            if (inputBonus === null) return;
+            const val = Number(inputBonus);
             if (isNaN(val)) {
-                alert('টাকার লিমিট সমন্বয় লিখুন (যেমন: 100 বা -50)');
+                alert('সঠিক সংখ্যা দিন!');
                 return;
             }
-            const u = usersDB.find(x => x.phone === phone);
-            const nextLimitBonus = (Number(u?.customLimitBonus) || 0) + val;
-            if (u) u.customLimitBonus = nextLimitBonus;
+            u.customLimitBonus = val;
             renderAdminPanel(false);
-            db.ref('users/' + phone).update({ customLimitBonus: nextLimitBonus }).then(() => {
-                alert(`✓ লিমিট সমন্বয় আপডেট হয়েছে! বর্তমান সমন্বয়: ${nextLimitBonus}৳`);
-            });
-        }
-
-        function toggleLoanOverride(phone) {
-            const u = usersDB.find(x => x.phone === phone);
-            const nextVal = !(u && u.loanEligibleOverride);
-            if (u) u.loanEligibleOverride = nextVal;
-            renderAdminPanel(false);
-            db.ref('users/' + phone).update({ loanEligibleOverride: nextVal }).then(() => {
-                alert(nextVal ? '✓ কাস্টমারকে রিকোয়েস্ট নোটের বিশেষ অনুমতি দেওয়া হয়েছে।' : '✓ বিশেষ অনুমতি বন্ধ করা হয়েছে।');
-            });
-        }
-
-        function resetFailedPin(phone) {
-            const u = usersDB.find(x => x.phone === phone);
-            if (u) u.failedAttempts = 0;
-            renderAdminPanel(false);
-            db.ref('users/' + phone).update({ failedAttempts: 0 }).then(() => {
-                alert('✓ পিন লক খুলে দেওয়া হয়েছে!');
+            db.ref('users/' + phone).update({ customLimitBonus: val }).then(() => {
+                alert(`✓ কাস্টমারের লিমিট সমন্বয় (${val}৳) আপডেট হয়েছে!`);
             });
         }
 
         function approvePayment(phone, paymentId) {
-            const now = new Date().getTime();
-            const payObj = paymentsDB.find(p => String(p.id) === String(paymentId));
-            const pkgName = (payObj && payObj.packageName) ? payObj.packageName : 'মাসিক প্যাকেজ - ২০ টাকা';
-            const tier = getPackageTier({ activePackage: pkgName });
-            const slots = tier === 4 ? 10 : (tier === 3 ? 3 : 1);
+            const p = paymentsDB.find(item => String(item.id) === String(paymentId));
+            const pkgName = (p && p.packageName) ? p.packageName : "মাসিক প্যাকেজ - ২০ টাকা";
 
-            const u = usersDB.find(x => x.phone === phone);
-            const prevPkg = u ? (u.activePackage || "ফ্রি ট্রায়াল (৫ দিন)") : "ফ্রি ট্রায়াল (৫ দিন)";
-            const prevTier = u ? getPackageTier(u) : 0;
+            let tier = 1;
+            let extraSlots = 1;
+            if (pkgName.includes("VIP") || pkgName.includes("৭২০") || pkgName.includes("720")) { tier = 4; extraSlots = 10; }
+            else if (pkgName.includes("৪৮০") || pkgName.includes("480") || pkgName.includes("দুই বছর")) { tier = 3; extraSlots = 3; }
+            else if (pkgName.includes("২৪০") || pkgName.includes("240") || pkgName.includes("এক বছর")) { tier = 2; extraSlots = 1; }
+            else { tier = 1; extraSlots = 1; }
 
-            if (payObj) {
-                payObj.status = 'approved';
-                payObj.approvalTime = now;
+            const approvalTime = new Date().getTime();
+            const u = usersDB.find(item => item.phone === phone);
+            const hist = (u && Array.isArray(u.packageHistory)) ? [...u.packageHistory] : [];
+            if (u) {
+                hist.push({
+                    activePackage: u.activePackage || "ফ্রি ট্রায়াল (৫ দিন)",
+                    packageTier: getPackageTier(u),
+                    extraVehicleSlots: Number(u.extraVehicleSlots) || 1,
+                    packageStartDate: u.packageStartDate || u.regDate || approvalTime
+                });
+                u.cycleStartDate = approvalTime;
+                u.paidCycleStart = approvalTime;
+                u.packageStartDate = approvalTime;
+                u.activePackage = pkgName;
+                u.packageTier = tier;
+                u.extraVehicleSlots = Math.max(Number(u.extraVehicleSlots) || 1, extraSlots);
+                u.manualActive = true;
+                u.failedAttempts = 0;
+                u.packageHistory = hist;
             }
-            const userUpdates = {
-                previousPackage: prevPkg,
-                previousPackageTier: prevTier,
-                paidCycleStart: now,
-                cycleStartDate: now,
-                packageStartDate: now,
-                activePackage: pkgName,
-                packageTier: tier,
-                extraVehicleSlots: slots,
-                manualActive: true,
-                failedAttempts: 0
-            };
-            if (u) Object.assign(u, userUpdates);
+            if (p) {
+                p.status = 'approved';
+                p.approvalTime = approvalTime;
+            }
 
             renderAdminPanel(false);
-            Promise.all([
-                db.ref('payments/' + paymentId).update({ status: 'approved', approvalTime: now }),
-                db.ref('users/' + phone).update(userUpdates)
-            ]).then(() => {
-                alert(`✓ পেমেন্ট ও প্যাকেজ (${pkgName}) অ্যাপ্রুভ হয়েছে!`);
+
+            db.ref('payments/' + paymentId).update({ status: 'approved', approvalTime }).then(() => {
+                return db.ref('users/' + phone).update({
+                    cycleStartDate: approvalTime,
+                    paidCycleStart: approvalTime,
+                    packageStartDate: approvalTime,
+                    activePackage: pkgName,
+                    packageTier: tier,
+                    extraVehicleSlots: u ? u.extraVehicleSlots : extraSlots,
+                    manualActive: true,
+                    failedAttempts: 0,
+                    packageHistory: hist
+                });
+            }).then(() => {
+                alert(`পেমেন্ট অনুমোদিত! "${pkgName}" চালু হয়েছে এবং নতুন কাউন্টার শুরু হয়েছে!`);
             });
         }
 
         function rejectPayment(phone, paymentId) {
-            const reason = prompt('পেমেন্ট/প্যাকেজ বাতিলের কারণ লিখুন:') || 'যাচাইয়ে মিল পাওয়া যায়নি';
-            const payObj = paymentsDB.find(p => String(p.id) === String(paymentId));
-            if (payObj) {
-                payObj.status = 'rejected';
-                payObj.rejectReason = reason;
+            const reason = prompt('পেমেন্ট বাতিলের কারণ লিখুন:');
+            if (reason === null) return;
+            const trimmedReason = reason.trim() || 'পেমেন্ট যাচাইয়ে অমিল';
+            const p = paymentsDB.find(item => String(item.id) === String(paymentId));
+            if (p) {
+                p.status = 'rejected';
+                p.rejectReason = trimmedReason;
             }
             renderAdminPanel(false);
-            db.ref('payments/' + paymentId).update({ status: 'rejected', rejectReason: reason }).then(() => {
-                alert('পেমেন্ট রিকোয়েস্ট বাতিল করা হয়েছে।');
+            db.ref('payments/' + paymentId).update({ status: 'rejected', rejectReason: trimmedReason }).then(() => {
+                alert('পেমেন্ট বাতিল করা হয়েছে।');
             });
         }
 
-        function toggleLock(phone) {
-            const u = usersDB.find(x => x.phone === phone);
-            if (!u) return;
-            const expInfo = getRemainingDaysInfo(u);
-            const now = new Date().getTime();
-
-            if (expInfo.isExpired) {
-                const updates = {
-                    manualActive: true,
-                    cycleStartDate: now,
-                    packageStartDate: now,
-                    paidCycleStart: now,
-                    failedAttempts: 0
-                };
-                Object.assign(u, updates);
-                renderAdminPanel(false);
-                db.ref('users/' + phone).update(updates).then(() => {
-                    alert(`✓ ${phone} নম্বরটি আনলক / চালু করা হয়েছে!`);
-                });
-            } else {
-                const updates = {
-                    manualActive: false,
-                    bonusDays: 0,
-                    cycleStartDate: now - (400 * 24 * 60 * 60 * 1000),
-                    packageStartDate: now - (400 * 24 * 60 * 60 * 1000),
-                    paidCycleStart: now - (400 * 24 * 60 * 60 * 1000),
-                    firstRegDate: now - (400 * 24 * 60 * 60 * 1000),
-                    regDate: now - (400 * 24 * 60 * 60 * 1000)
-                };
-                Object.assign(u, updates);
-                renderAdminPanel(false);
-                db.ref('users/' + phone).update(updates).then(() => {
-                    alert(`✓ ${phone} নম্বরটি লক / মেয়াদোত্তীর্ণ করা হয়েছে!`);
-                });
-            }
+        function deletePaymentDoc(paymentId) {
+            if (!confirm('এই পেমেন্ট ডকুমেন্ট/রিকোয়েস্ট মুছে ফেলতে চান?')) return;
+            paymentsDB = paymentsDB.filter(item => String(item.id) !== String(paymentId));
+            renderAdminPanel(false);
+            db.ref('payments/' + paymentId).remove();
         }
 
         function approveLoan(loanId) {
-            const now = new Date().getTime();
+            const approvalTime = new Date().getTime();
             const target = loansDB.find(l => String(l.id) === String(loanId));
             if (target) {
                 target.status = 'approved';
-                target.approvalTime = now;
+                target.approvalTime = approvalTime;
             }
             renderAdminPanel(false);
-            db.ref('loans/' + loanId).update({ status: 'approved', approvalTime: now }).then(() => {
-                alert('✓ রিকোয়েস্ট নোট অনুমোদিত! ৭ দিনের কাউন্টডাউন শুরু হয়েছে।');
+            db.ref('loans/' + loanId).update({ status: 'approved', approvalTime }).then(() => {
+                alert('রিকোয়েস্ট নোট অনুমোদিত হয়েছে এবং ৭ দিনের কাউন্টডাউন শুরু হয়েছে!');
             });
         }
 
         function rejectLoan(loanId) {
-            const reason = prompt('বাতিলের কারণ লিখুন:') || 'কাগজপত্র/শর্ত অসম্পূর্ণ';
+            const reason = prompt('রিকোয়েস্ট নোট বাতিলের কারণ লিখুন:');
+            if (reason === null) return;
+            const trimmedReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
             const target = loansDB.find(l => String(l.id) === String(loanId));
             if (target) {
                 target.status = 'rejected';
-                target.rejectReason = reason;
+                target.rejectReason = trimmedReason;
             }
             renderAdminPanel(false);
-            db.ref('loans/' + loanId).update({ status: 'rejected', rejectReason: reason }).then(() => {
-                alert('রিকোয়েস্ট নোট বাতিল করা হয়েছে।');
+            db.ref('loans/' + loanId).update({ status: 'rejected', rejectReason: trimmedReason }).then(() => {
+                alert('রিকোয়েস্ট নোট রিজেক্ট করা হয়েছে।');
             });
         }
 
         function clearLoan(loanId) {
-            const nowStr = new Date().toLocaleString();
+            const paidTime = new Date().toLocaleString();
             const target = loansDB.find(l => String(l.id) === String(loanId));
             if (target) {
                 target.status = 'paid';
-                target.paidTime = nowStr;
+                target.paidTime = paidTime;
             }
             renderAdminPanel(false);
-            db.ref('loans/' + loanId).update({ status: 'paid', paidTime: nowStr }).then(() => {
-                alert('✓ হিসাব পরিশোধ সম্পন্ন হয়েছে এবং কমপ্লিট বক্সে যুক্ত হয়েছে।');
+            db.ref('loans/' + loanId).update({ status: 'paid', paidTime }).then(() => {
+                alert('হিসাব পরিশোধ সম্পন্ন হয়েছে! কাস্টমার এখন আবার নতুন নোট রাখতে পারবেন।');
             });
         }
 
         function markRechargeDone(rechId) {
-            const nowStr = new Date().toLocaleString();
+            const completedTime = new Date().toLocaleString();
             const target = rechargesDB.find(r => String(r.id) === String(rechId));
             if (target) {
                 target.status = 'completed';
-                target.completedTime = nowStr;
+                target.completedTime = completedTime;
             }
             renderAdminPanel(false);
-            db.ref('recharges/' + rechId).update({ status: 'completed', completedTime: nowStr }).then(() => {
-                alert('✓ ফ্লেক্সিলোড সম্পন্ন মার্ক করা হয়েছে।');
+            db.ref('recharges/' + rechId).update({ status: 'completed', completedTime }).then(() => {
+                alert('ফ্লেক্সিলোড সম্পন্ন হিসেবে মার্ক করা হয়েছে! পরিশোধ হলে পেইড (Paid) চাপুন।');
             });
         }
 
         function clearRechargePaid(rechId) {
-            const nowStr = new Date().toLocaleString();
+            const paidTime = new Date().toLocaleString();
             const target = rechargesDB.find(r => String(r.id) === String(rechId));
             if (target) {
                 target.status = 'paid';
-                target.paidTime = nowStr;
+                target.paidTime = paidTime;
             }
             renderAdminPanel(false);
-            db.ref('recharges/' + rechId).update({ status: 'paid', paidTime: nowStr }).then(() => {
-                alert('✓ ফ্লেক্সিলোড পেইড (Clear) হয়েছে এবং কমপ্লিট বক্সে যুক্ত হয়েছে!');
+            db.ref('recharges/' + rechId).update({ status: 'paid', paidTime }).then(() => {
+                alert('✓ ফ্লেক্সিলোড পেইড (Clear) হয়েছে! কাস্টমারের পরবর্তী ধাপ ও নতুন আবেদন চালু হবে।');
             });
         }
 
         function rejectRecharge(rechId) {
-            const reason = prompt('ফ্লেক্সিলোড বাতিলের কারণ লিখুন:') || 'যাচাইয়ে বাতিল করা হয়েছে';
+            const reason = prompt('ফ্লেক্সিলোড বাতিলের কারণ লিখুন:');
+            if (reason === null) return;
+            const trimmedReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
             const target = rechargesDB.find(r => String(r.id) === String(rechId));
             if (target) {
                 target.status = 'rejected';
-                target.rejectReason = reason;
+                target.rejectReason = trimmedReason;
             }
             renderAdminPanel(false);
-            db.ref('recharges/' + rechId).update({ status: 'rejected', rejectReason: reason }).then(() => {
-                alert('ফ্লেক্সিলোড বাতিল করা হয়েছে।');
+            db.ref('recharges/' + rechId).update({ status: 'rejected', rejectReason: trimmedReason }).then(() => {
+                alert('ফ্লেক্সিলোড রিজেক্ট করা হয়েছে।');
             });
         }
 
         function markBillDone(billId) {
-            const nowStr = new Date().toLocaleString();
+            const completedTime = new Date().toLocaleString();
             const target = billsDB.find(b => String(b.id) === String(billId));
             if (target) {
                 target.status = 'completed';
-                target.completedTime = nowStr;
+                target.completedTime = completedTime;
             }
             renderAdminPanel(false);
-            db.ref('bills/' + billId).update({ status: 'completed', completedTime: nowStr }).then(() => {
-                alert('✓ বিদ্যুৎ বিল সম্পন্ন মার্ক করা হয়েছে।');
+            db.ref('bills/' + billId).update({ status: 'completed', completedTime }).then(() => {
+                alert('BPDB বিদ্যুৎ বিল সম্পন্ন হিসেবে মার্ক করা হয়েছে!');
             });
         }
 
         function clearBillPaid(billId) {
-            const nowStr = new Date().toLocaleString();
+            const paidTime = new Date().toLocaleString();
             const target = billsDB.find(b => String(b.id) === String(billId));
             if (target) {
                 target.status = 'paid';
-                target.paidTime = nowStr;
+                target.paidTime = paidTime;
             }
             renderAdminPanel(false);
-            db.ref('bills/' + billId).update({ status: 'paid', paidTime: nowStr }).then(() => {
-                alert('✓ বিদ্যুৎ বিল পেইড (Clear) হয়েছে এবং কমপ্লিট বক্সে যুক্ত হয়েছে!');
+            db.ref('bills/' + billId).update({ status: 'paid', paidTime }).then(() => {
+                alert('✓ BPDB বিদ্যুৎ বিল পেইড (Clear) হয়েছে!');
             });
         }
 
         function rejectBill(billId) {
-            const reason = prompt('বিদ্যুৎ বিল বাতিলের কারণ লিখুন:') || 'যাচাইয়ে বাতিল করা হয়েছে';
+            const reason = prompt('বিদ্যুৎ বিল বাতিলের কারণ লিখুন:');
+            if (reason === null) return;
+            const trimmedReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
             const target = billsDB.find(b => String(b.id) === String(billId));
             if (target) {
                 target.status = 'rejected';
-                target.rejectReason = reason;
+                target.rejectReason = trimmedReason;
             }
             renderAdminPanel(false);
-            db.ref('bills/' + billId).update({ status: 'rejected', rejectReason: reason }).then(() => {
-                alert('বিদ্যুৎ বিল বাতিল করা হয়েছে।');
+            db.ref('bills/' + billId).update({ status: 'rejected', rejectReason: trimmedReason }).then(() => {
+                alert('বিদ্যুৎ বিল রিজেক্ট করা হয়েছে।');
             });
         }
 
-        function deleteRejectedRecord(kind, id) {
-            if (!confirm('বাতিল রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+        function deleteRejectedRecord(kind, recordId) {
+            if (!confirm('এই বাতিলকৃত রেকর্ডটি ডাটাবেজ থেকে ডিলিট করতে চান?')) return;
             if (kind === 'loan') {
-                loansDB = loansDB.filter(x => String(x.id) !== String(id));
+                loansDB = loansDB.filter(l => String(l.id) !== String(recordId));
                 renderAdminPanel(false);
-                db.ref('loans/' + id).remove();
+                db.ref('loans/' + recordId).remove();
             } else if (kind === 'recharge') {
-                rechargesDB = rechargesDB.filter(x => String(x.id) !== String(id));
+                rechargesDB = rechargesDB.filter(r => String(r.id) !== String(recordId));
                 renderAdminPanel(false);
-                db.ref('recharges/' + id).remove();
+                db.ref('recharges/' + recordId).remove();
             } else if (kind === 'bill') {
-                billsDB = billsDB.filter(x => String(x.id) !== String(id));
+                billsDB = billsDB.filter(b => String(b.id) !== String(recordId));
                 renderAdminPanel(false);
-                db.ref('bills/' + id).remove();
-            }
-        }
-
-        function deleteCompletedRecord(kind, id) {
-            if (!confirm('এই কমপ্লিট রেকর্ডটি স্থায়ীভাবে ডিলিট করতে চান?')) return;
-            if (kind === 'loan') {
-                loansDB = loansDB.filter(x => String(x.id) !== String(id));
-                renderAdminPanel(false);
-                db.ref('loans/' + id).remove();
-            } else if (kind === 'recharge') {
-                rechargesDB = rechargesDB.filter(x => String(x.id) !== String(id));
-                renderAdminPanel(false);
-                db.ref('recharges/' + id).remove();
-            } else if (kind === 'bill') {
-                billsDB = billsDB.filter(x => String(x.id) !== String(id));
-                renderAdminPanel(false);
-                db.ref('bills/' + id).remove();
+                db.ref('bills/' + recordId).remove();
             }
         }
     </script>
