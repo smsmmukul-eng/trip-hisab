@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>টিপের হিসাব - TRIP Hisab & Financial Services</title>
+    <title>টিপের হিসাব - TRIP Hisab &amp; Financial Services</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -15,11 +15,7 @@
         .purple-bg { background-color: #6b21a8; }
         .blue-bg { background-color: #1e3a8a; }
         .watermark {
-            background-image: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)), 
-                              url('https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&q=80&w=400');
-            background-repeat: no-repeat;
-            background-position: center;
-            background-size: cover;
+            background-color: #faf5ff;
         }
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; }
         .app-container { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 75px; }
@@ -42,33 +38,61 @@
             </div>
         </div>
 
+        <!-- Global Lock View (When Admin Locks Everyone) -->
+        <div id="globalLockView" class="hidden fixed inset-0 bg-purple-950/95 z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-2xl p-5 border-4 border-yellow-400 shadow-2xl text-center space-y-3 text-xs">
+                <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-lg font-extrabold text-purple-950">অ্যাপ সাময়িকভাবে লক করা হয়েছে</h2>
+                <div id="globalLockMessageBox" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-gray-900 font-bold text-sm leading-relaxed">
+                    এডমিন থেকে অ্যাপ লক করা হয়েছে। অনুগ্রহ করে অপেক্ষা করুন বা যোগাযোগ করুন।
+                </div>
+                <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 text-left space-y-1 text-[11px]">
+                    <p class="font-bold text-purple-950">যোগাযোগ:</p>
+                    <p><i class="fa-brands fa-whatsapp text-green-600"></i> WhatsApp: <a href="https://wa.me/8801711573501" target="_blank" rel="noopener noreferrer" class="font-bold text-green-700 underline">01711-573501</a></p>
+                    <p><i class="fa-solid fa-phone text-blue-700"></i> হটলাইন: <a href="tel:09638639227" class="font-bold text-blue-800 underline">09638-639227</a></p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="checkGlobalLockAndSync()" class="flex-1 bg-purple-800 text-white py-2 rounded-lg font-bold">আবার চেক করুন</button>
+                    <button type="button" onclick="logout()" class="bg-gray-600 text-white px-3 py-2 rounded-lg font-bold">লগআউট</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Header Screen (Logged In Customer) -->
         <header id="mainHeader" class="hidden">
             <div class="purple-bg text-white p-3 text-center relative shadow-md">
                 <div class="flex items-center justify-center space-x-2">
-                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center p-1 border-2 border-yellow-400">
-                        <i class="fa-solid fa-truck-front text-lg text-purple-800"></i>
+                    <div class="w-11 h-11 bg-gradient-to-br from-yellow-300 to-amber-500 text-purple-950 rounded-full flex items-center justify-center border-2 border-white shadow overflow-hidden relative shrink-0">
+                        <img src="logo.png" onerror="this.style.display='none'" alt="টিপের হিসাব লোগো" class="w-full h-full object-cover rounded-full relative z-10">
+                        <span class="font-extrabold text-[10px] leading-tight tracking-tighter">টিপ<br>হিসাব</span>
                     </div>
-                    <div>
-                        <h1 class="text-lg font-extrabold tracking-wide">টিপের হিসাব</h1>
+                    <div class="text-left">
+                        <h1 class="text-lg font-extrabold tracking-wide leading-tight">টিপের হিসাব</h1>
                         <p id="headPkgBadge" class="text-[10px] text-yellow-300 font-bold">প্যাকেজ: ট্রায়াল / বেসিক</p>
                     </div>
                 </div>
-                <span id="headCarNoBadge" class="absolute top-2 right-2 text-[10px] bg-yellow-400 text-purple-900 font-bold px-2 py-0.5 rounded-full">গাড়ি নং</span>
-                <button type="button" onclick="logout()" class="absolute top-2 left-2 text-[10px] bg-red-500 text-white px-2 py-1 rounded shadow font-bold">লগআউট</button>
+                <span id="headCarNoBadge" class="absolute top-2.5 right-2.5 text-[10px] bg-yellow-400 text-purple-900 font-bold px-2 py-0.5 rounded-full">গাড়ি নং</span>
+                <button type="button" onclick="logout()" class="absolute top-2.5 left-2.5 text-[10px] bg-red-500 text-white px-2 py-1 rounded shadow font-bold">লগআউট</button>
             </div>
 
             <div class="blue-bg text-white p-2.5 text-[11px] space-y-1 relative">
-                <button type="button" onclick="openVehicleInfoModal()" class="absolute top-2 right-2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded hover:bg-amber-600 font-bold">
-                    <i class="fa-solid fa-pen-to-square"></i> তথ্য এডিট
-                </button>
-                <div class="flex justify-between items-center border-b border-blue-700 pb-0.5 pr-16">
+                <div class="flex flex-col items-end gap-1 float-right ml-2">
+                    <button type="button" onclick="openVehicleInfoModal()" class="bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded hover:bg-amber-600 font-bold shadow">
+                        <i class="fa-solid fa-pen-to-square"></i> তথ্য এডিট
+                    </button>
+                    <button type="button" id="soundToggleBtn" onclick="toggleSoundSetting()" class="text-[10px] bg-purple-950 text-yellow-300 border border-yellow-400 px-2 py-0.5 rounded shadow font-bold">
+                        <i class="fa-solid fa-volume-high"></i> সাউন্ড চালু
+                    </button>
+                </div>
+                <div class="flex justify-between items-center border-b border-blue-700 pb-0.5">
                     <span><i class="fa-solid fa-truck"></i> গাড়ির সিরিয়াল ও নম্বর: <strong id="headSerial">তথ্য দিন...</strong></span>
                 </div>
                 <div class="flex justify-between items-center border-b border-blue-700 pb-0.5">
                     <span><i class="fa-solid fa-user-gear"></i> ড্রাইভার: <strong id="headDriver">তথ্য দিন...</strong></span>
                 </div>
-                <div class="flex justify-between items-center">
+                <div class="flex justify-between items-center clear-both pt-0.5">
                     <span><i class="fa-solid fa-user-tie"></i> মালিক: <strong id="headOwner">তথ্য দিন...</strong></span>
                 </div>
             </div>
@@ -80,11 +104,13 @@
             <!-- Authentication View -->
             <div id="authView" class="py-6 px-4">
                 <div class="text-center mb-6">
-                    <div class="w-24 h-24 purple-bg text-white rounded-full flex items-center justify-center mx-auto mb-2 border-4 border-yellow-400 shadow-lg">
-                        <i class="fa-solid fa-truck-moving text-4xl"></i>
+                    <div class="w-24 h-24 bg-gradient-to-br from-purple-800 via-purple-700 to-indigo-900 text-yellow-300 rounded-full flex flex-col items-center justify-center mx-auto mb-2 border-4 border-yellow-400 shadow-lg overflow-hidden relative">
+                        <img src="logo.png" onerror="this.style.display='none'" alt="টিপের হিসাব লোগো" class="w-full h-full object-cover rounded-full relative z-10">
+                        <i class="fa-solid fa-truck-fast text-2xl text-yellow-300 mb-0.5"></i>
+                        <span class="text-[11px] font-extrabold text-white">টিপের হিসাব</span>
                     </div>
-                    <h2 class="text-2xl font-bold text-purple-900">টিপের হিসাব ও ফাইন্যান্স</h2>
-                    <p class="text-xs text-gray-500">ট্রিপ, লোন, ফ্লেক্সিলোড, পে বিল ও পরিবহন খরচের বিশ্বস্ত হিসাব</p>
+                    <h2 class="text-2xl font-bold text-purple-900">টিপের হিসাব ও হিসাব-ব্যবস্থা</h2>
+                    <p class="text-xs text-gray-500">ট্রিপ হিসাব, রিকোয়েস্ট ট্র্যাকিং, ৬৪ জেলা ও পরিবহন খরচের সহজ হিসাব</p>
                     <p class="text-[11px] text-purple-700 font-bold mt-1">⚠️ প্রথম ৫ দিন ফ্রি ট্রায়াল! এরপর প্রতি মাসে মাত্র ২০ টাকা চার্জ প্রযোজ্য।</p>
                 </div>
 
@@ -104,7 +130,7 @@
                             <label class="block text-xs font-bold text-gray-700 mb-1">৪ সংখ্যার পাসওয়ার্ড (পিন)</label>
                             <input type="password" id="loginPass" maxlength="4" required placeholder="****" class="w-full p-2 border rounded text-sm outline-none">
                         </div>
-                        
+
                         <div class="flex items-center justify-between text-xs pt-1">
                             <label class="flex items-center space-x-1 cursor-pointer">
                                 <input type="checkbox" id="rememberMeCheck" class="rounded text-purple-600">
@@ -137,35 +163,42 @@
                 </div>
             </div>
 
-            <!-- Password Lockout Screen -->
+            <!-- Password Lockout Screen (5 Wrong PINs) -->
             <div id="lockoutView" class="hidden py-10 px-4 text-center">
                 <div class="bg-red-50 border-2 border-red-500 rounded-xl p-5 shadow-xl space-y-3">
                     <i class="fa-solid fa-triangle-exclamation text-4xl text-red-600"></i>
                     <h2 class="text-lg font-bold text-red-700">অ্যাকাউন্ট সিকিউরিটি লক!</h2>
-                    <p class="text-xs text-gray-700">টানা ৫ বার ভুল পাসওয়ার্ড দেওয়ার কারণে অ্যাকাউন্ট লক হয়েছে। এডমিন প্যানেল থেকে এটি আনলক করা যাবে।</p>
+                    <p class="text-xs text-gray-700">টানা ৫ বার ভুল পাসওয়ার্ড দেওয়ার কারণে অ্যাকাউন্ট লক হয়েছে। আনলক বা সহায়তার জন্য WhatsApp-এ যোগাযোগ করুন।</p>
                     <div class="bg-white p-3 rounded border text-left space-y-1.5 shadow-inner text-xs">
-                        <p class="font-bold text-purple-900">অফিশিয়াল পেমেন্ট ও হটলাইন নম্বরসমূহ:</p>
+                        <p class="font-bold text-purple-900">অফিশিয়াল WhatsApp ও হটলাইন:</p>
+                        <p><i class="fa-brands fa-whatsapp text-green-600 text-sm"></i> WhatsApp: <a href="https://wa.me/8801711573501" target="_blank" rel="noopener noreferrer" class="text-green-700 underline font-bold">01711-573501</a></p>
                         <p><i class="fa-solid fa-wallet text-pink-600"></i> বিকাশ/নগদ: <strong class="text-gray-900">01711-573501</strong></p>
-                        <p><i class="fa-solid fa-wallet text-purple-600"></i> রকেট এজেন্ট: <strong class="text-gray-900">01613-573627</strong></p>
                         <p><i class="fa-solid fa-phone text-blue-600"></i> হটলাইন: <a href="tel:09638639227" class="text-blue-700 underline font-bold">09638-639227</a></p>
                     </div>
+                    <a href="https://wa.me/8801711573501?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BE%E0%A6%B0%20%E0%A6%85%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%95%E0%A6%BE%E0%A6%89%E0%A6%A8%E0%A7%8D%E0%A6%9F%20%E0%A6%AA%E0%A6%BF%E0%A6%A8%20%E0%A6%B2%E0%A6%95%20%E0%A6%B9%E0%A7%9F%E0%A7%87%E0%A6%9B%E0%A7%87%20%E0%A6%86%E0%A6%A8%E0%A6%B2%E0%A6%95%20%E0%A6%95%E0%A6%B0%E0%A7%81%E0%A6%A8%E0%A5%A4" target="_blank" rel="noopener noreferrer" class="w-full bg-green-600 text-white py-2.5 rounded font-bold text-xs block shadow">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ মেসেজ করুন (01711-573501)
+                    </a>
                     <button type="button" onclick="showView('auth')" class="w-full bg-gray-700 text-white py-2 rounded font-bold text-xs">লগইন পেজে ফিরে যান</button>
                 </div>
             </div>
 
-            <!-- Subscription Locked View -->
+            <!-- Subscription Locked View (5 Days Trial Ended / Expired) -->
             <div id="lockedView" class="hidden py-6 px-3 text-center">
                 <div class="bg-red-50 border-2 border-red-500 rounded-xl p-4 shadow-lg space-y-3 text-xs">
                     <i class="fa-solid fa-lock text-4xl text-red-600"></i>
                     <h2 class="text-base font-bold text-red-700">৫ দিন ফ্রি ট্রায়াল শেষ! মাসিক ২০ টাকা পেমেন্ট করুন বা প্যাকেজ নিন</h2>
-                    <p class="text-gray-600">অ্যাপস নিয়মিত চালু রাখতে প্রতি মাসে ২০ টাকা পরিশোধ করুন অথবা প্যাকেজ নিন/হটলাইনে কল দিন।</p>
+                    <p class="text-gray-600">অ্যাপস নিয়মিত চালু রাখতে প্রতি মাসে ২০ টাকা পরিশোধ করুন অথবা প্যাকেজ নিন/WhatsApp বা হটলাইনে যোগাযোগ করুন।</p>
 
                     <div class="bg-white p-3 rounded border text-left space-y-1.5 shadow-inner">
-                        <p class="font-bold text-gray-800 border-b pb-1">পেমেন্ট ও হটলাইন যোগাযোগ:</p>
+                        <p class="font-bold text-gray-800 border-b pb-1">যোগাযোগ, WhatsApp ও হটলাইন:</p>
+                        <p><i class="fa-brands fa-whatsapp text-green-600 text-sm"></i> WhatsApp: <a href="https://wa.me/8801711573501" target="_blank" rel="noopener noreferrer" class="text-green-700 underline font-bold">01711-573501</a></p>
                         <p><i class="fa-solid fa-wallet text-pink-600"></i> বিকাশ/নগদ: <strong>01711-573501</strong></p>
-                        <p><i class="fa-solid fa-wallet text-purple-600"></i> রকেট এজেন্ট: <strong>01613-573627</strong></p>
                         <p><i class="fa-solid fa-phone text-blue-600"></i> হটলাইন: <a href="tel:09638639227" class="text-blue-700 underline font-bold">09638-639227</a></p>
                     </div>
+
+                    <a href="https://wa.me/8801711573501?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BE%E0%A6%B0%20%E0%A7%AB%20%E0%A6%A6%E0%A6%BF%E0%A6%A8%20%E0%A6%AB%E0%A7%8D%E0%A6%B0%E0%A6%BF%20%E0%A6%9F%E0%A7%8D%E0%A6%B0%E0%A6%BE%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%B2%20%E0%A6%B6%E0%A7%87%E0%A6%B7%20%E0%A6%B9%E0%A7%9F%E0%A7%87%E0%A6%9B%E0%A7%87%2C%20%E0%A6%AA%E0%A7%8D%E0%A6%AF%E0%A6%BE%E0%A6%95%E0%A7%87%E0%A6%9C%20%E0%A6%A8%E0%A6%BF%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87%E0%A5%A4" target="_blank" rel="noopener noreferrer" class="w-full bg-green-600 text-white py-2 rounded font-bold block shadow">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp-এ যোগাযোগ করুন (01711-573501)
+                    </a>
 
                     <form onsubmit="submitPaymentVerification(event)" class="bg-white p-3 rounded border space-y-2 text-left">
                         <p class="font-bold text-purple-900 text-[11px]">পেমেন্ট / প্যাকেজ পাঠিয়ে নিচের তথ্য দিন:</p>
@@ -195,10 +228,32 @@
             <!-- Customer Main Dashboard -->
             <div id="dashboardView" class="hidden space-y-4">
                 <div class="bg-amber-50 border border-amber-300 p-2.5 rounded-lg shadow-sm space-y-1 text-xs">
-                    <p class="font-bold text-amber-900"><i class="fa-solid fa-circle-info"></i> অফিশিয়াল পেমেন্ট ও হটলাইন:</p>
-                    <p>বিকাশ/নগদ: <strong class="text-purple-800">01711-573501</strong></p>
-                    <p>রকেট এজেন্ট: <strong class="text-purple-800">01613-573627</strong></p>
+                    <p class="font-bold text-amber-900"><i class="fa-solid fa-circle-info"></i> অফিশিয়াল যোগাযোগ ও হটলাইন:</p>
+                    <p>বিকাশ/নগদ/WhatsApp: <strong class="text-purple-800">01711-573501</strong></p>
                     <p>হটলাইন: <a href="tel:09638639227" class="text-blue-800 underline font-bold text-sm">09638-639227</a></p>
+                </div>
+
+                <!-- Promotional Banner & Popup Trigger -->
+                <div class="bg-gradient-to-r from-purple-900 via-purple-800 to-blue-900 text-white p-3 rounded-xl border-2 border-yellow-400 shadow-md space-y-2 text-xs">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-12 h-12 rounded-full bg-yellow-400 text-purple-950 flex flex-col items-center justify-center border-2 border-white shrink-0 font-extrabold text-[10px]">
+                            <i class="fa-solid fa-truck-moving text-sm"></i>
+                            <span>টিপ</span>
+                        </div>
+                        <div class="flex-1">
+                            <span class="bg-yellow-400 text-purple-950 text-[9px] font-extrabold px-2 py-0.5 rounded-full">প্রথম ৫ দিন ফ্রি ট্রায়াল</span>
+                            <p class="font-extrabold text-sm mt-0.5">টিপের হিসাব (Trip Hisab)</p>
+                            <p class="text-[10px] text-purple-100">ট্রিপ লাভ-ক্ষতি, রিকোয়েস্ট ট্র্যাকিং, ৬৪ জেলা ও ম্যাপস একসাথে</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="openPromoPopup()" class="flex-1 bg-yellow-400 text-purple-950 font-extrabold py-1.5 rounded-lg text-[11px] shadow hover:bg-yellow-300">
+                            <i class="fa-solid fa-bullhorn"></i> পপআপ অফার দেখুন
+                        </button>
+                        <a href="tel:09638639227" class="bg-green-600 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] flex items-center">
+                            <i class="fa-solid fa-phone mr-1"></i> কল দিন
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Customer Inbox for Admin Messages -->
@@ -214,7 +269,7 @@
 
                 <div class="flex border-b border-gray-300 bg-white rounded-t shadow-sm text-[11px]">
                     <button type="button" onclick="switchMainTab('trip')" id="mainTabTrip" class="w-1/4 py-2.5 font-bold text-purple-900 border-b-2 border-purple-900">টিপ হিসাব</button>
-                    <button type="button" onclick="switchMainTab('loan')" id="mainTabLoan" class="w-1/4 py-2.5 font-bold text-gray-500">লোন আবেদন</button>
+                    <button type="button" onclick="switchMainTab('loan')" id="mainTabLoan" class="w-1/4 py-2.5 font-bold text-gray-500">লোন নোট</button>
                     <button type="button" onclick="switchMainTab('recharge')" id="mainTabRecharge" class="w-1/4 py-2.5 font-bold text-gray-500">ফ্লেক্সিলোড</button>
                     <button type="button" onclick="switchMainTab('bill')" id="mainTabBill" class="w-1/4 py-2.5 font-bold text-gray-500">পে বিল</button>
                 </div>
@@ -223,19 +278,19 @@
                 <div id="subViewTrip" class="space-y-4">
                     <div class="watermark border-2 border-purple-200 rounded-lg p-3 shadow-sm">
                         <div class="grid grid-cols-2 gap-2 text-center text-sm font-bold">
-                            <div class="bg-white/80 p-2 rounded border border-purple-300">
+                            <div class="bg-white/90 p-2 rounded border border-purple-300">
                                 <span class="text-gray-600 block text-xs">মোট আয়:</span>
                                 <span id="sumTotalRent" class="text-green-600">৳ 0</span>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-purple-300">
+                            <div class="bg-white/90 p-2 rounded border border-purple-300">
                                 <span class="text-gray-600 block text-xs">মোট খরচ:</span>
                                 <span id="sumTotalCost" class="text-red-600">৳ 0</span>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-purple-300">
+                            <div class="bg-white/90 p-2 rounded border border-purple-300">
                                 <span class="text-gray-600 block text-xs">মালিকের নিট লাভ:</span>
                                 <span id="sumNetProfit" class="text-blue-600">৳ 0</span>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-purple-300">
+                            <div class="bg-white/90 p-2 rounded border border-purple-300">
                                 <span class="text-gray-600 block text-xs">মোট ট্রিপ:</span>
                                 <span id="sumTotalTrips" class="text-purple-600">0 টি</span>
                             </div>
@@ -301,16 +356,16 @@
                     </div>
                 </div>
 
-                <!-- Section 2: Loan Application Tab & Live Status -->
+                <!-- Section 2: Loan Request Note Tab & Live Status -->
                 <div id="subViewLoan" class="space-y-3 text-xs hidden">
                     <div id="loanEligibilityNotice" class="bg-purple-50 border border-purple-300 p-2.5 rounded text-purple-950 font-bold text-[11px]">
-                        প্যাকেজ ও লোনের শর্ত যাচাই হচ্ছে...
+                        প্যাকেজ ও রিকোয়েস্ট শর্ত যাচাই হচ্ছে...
                     </div>
 
                     <form id="loanForm" onsubmit="submitLoanApplication(event)" class="space-y-2.5 bg-white p-3.5 rounded border shadow-sm">
-                        <h4 class="font-bold text-purple-900 border-b pb-1.5"><i class="fa-solid fa-hand-holding-dollar"></i> লোন আবেদন ফরম (প্যাকেজ শর্ত অনুযায়ী)</h4>
-                        <p class="text-red-600 font-bold">⚠️ শর্ত: গাড়ি, ড্রাইভার ও ১টি ট্রিপ এন্ট্রি থাকতে হবে। বকেয়া থাকলে বা প্যাকেজ শর্ত পূরণ না হলে লোন পাস হবে না। ৭ দিনের মধ্যে পরিশোধ করতে হবে।</p>
-                        
+                        <h4 class="font-bold text-purple-900 border-b pb-1.5"><i class="fa-solid fa-file-lines"></i> লোন/সহায়তা রিকোয়েস্ট নোট ফরম (প্যাকেজ শর্ত অনুযায়ী)</h4>
+                        <p class="text-red-600 font-bold">⚠️ শর্ত: এটি কোনো ব্যাংক বা সরকারি ঋণ সেবা নয়; কেবল হিসাব/রিকোয়েস্ট নোট ট্র্যাকিং। গাড়ি, ড্রাইভার ও ১টি ট্রিপ এন্ট্রি থাকতে হবে। ৭ দিনের মধ্যে পরিশোধের শর্ত প্রযোজ্য।</p>
+
                         <div>
                             <label class="font-semibold block mb-0.5">পূর্ণ নাম:</label>
                             <input type="text" id="loanName" required placeholder="আপনার নাম" class="w-full p-2 border rounded outline-none">
@@ -334,24 +389,23 @@
                             <input type="text" id="loanFamilyRelation" required placeholder="যেমন: বাবা, মা, স্ত্রী, ভাই" class="w-full p-2 border rounded outline-none">
                         </div>
                         <div>
-                            <label id="loanAmountLabel" class="font-semibold block mb-0.5">লোনের পরিমাণ (টাকা):</label>
+                            <label id="loanAmountLabel" class="font-semibold block mb-0.5">পরিমাণ (টাকা):</label>
                             <input type="number" id="loanAmount" min="100" max="1000" oninput="calculateLoanTotal()" required placeholder="টাকার পরিমাণ" class="w-full p-2 border rounded font-bold text-green-700 outline-none">
                         </div>
                         <div id="loanCalculationPreview" class="bg-amber-50 p-2 rounded border border-amber-200 text-amber-900 font-bold">
                             সার্ভিস চার্জ ও মোট প্রদেয়: পরিমাণ লিখুন...
                         </div>
                         <div>
-                            <label class="font-semibold block mb-0.5">টাকা কোন মাধ্যমে নিবেন:</label>
+                            <label class="font-semibold block mb-0.5">যোগাযোগ/পেমেন্ট মাধ্যম:</label>
                             <select id="loanMethod" class="w-full p-2 border rounded outline-none">
                                 <option value="বিকাশ">বিকাশ (01711-573501)</option>
                                 <option value="নগদ">নগদ (01711-573501)</option>
-                                <option value="রকেট">রকেট এজেন্ট (01613-573627)</option>
                             </select>
                         </div>
-                        
+
                         <div class="bg-purple-50 p-3 rounded border border-purple-200 space-y-2">
                             <p class="font-bold text-purple-900 text-[11px]"><i class="fa-solid fa-camera"></i> ভেরিফিকেশন ডকুমেন্ট (ফেস ছবি, এনআইডি ১ম/২য় পাঠ ও ড্রাইভিং লাইসেন্স ১ম/২য় পাঠ):</p>
-                            
+
                             <div class="space-y-1">
                                 <label class="block font-semibold text-[11px]">১. লাইভ মুখের ফেস ছবি:</label>
                                 <div class="flex items-center space-x-2">
@@ -392,12 +446,12 @@
                             <input type="text" id="loanLocation" readonly placeholder="লোকেশন ট্র্যাক হচ্ছে..." class="w-full p-2 border rounded bg-gray-100 text-gray-600">
                         </div>
 
-                        <button type="submit" id="loanSubmitBtn" class="w-full bg-purple-700 text-white font-bold py-2.5 rounded shadow hover:bg-purple-800">৭ দিনের শর্তে লোন আবেদন জমা দিন</button>
+                        <button type="submit" id="loanSubmitBtn" class="w-full bg-purple-700 text-white font-bold py-2.5 rounded shadow hover:bg-purple-800">৭ দিনের শর্তে রিকোয়েস্ট নোট জমা দিন</button>
                     </form>
 
-                    <!-- লোন স্ট্যাটাস ও কাউন্টডাউন -->
+                    <!-- লোন/রিকোয়েস্ট স্ট্যাটাস ও কাউন্টডাউন -->
                     <div class="bg-white p-3 rounded border shadow-sm space-y-2 mt-3">
-                        <h4 class="font-bold text-purple-900 border-b pb-1"><i class="fa-solid fa-clock-rotate-left"></i> আমার লোন স্ট্যাটাস ও পরিশোধের সময়:</h4>
+                        <h4 class="font-bold text-purple-900 border-b pb-1"><i class="fa-solid fa-clock-rotate-left"></i> আমার রিকোয়েস্ট স্ট্যাটাস ও পরিশোধের সময়:</h4>
                         <div id="customerLoanStatusBox" class="space-y-2"></div>
                     </div>
                 </div>
@@ -409,9 +463,9 @@
                     </div>
 
                     <form id="rechargeForm" onsubmit="submitRechargeRequest(event)" class="space-y-2.5 bg-white p-3.5 rounded border shadow-sm">
-                        <h4 class="font-bold text-blue-900 border-b pb-1.5"><i class="fa-solid fa-mobile-screen-button"></i> মোবাইল ফ্লেক্সিলোড (প্যাকেজ সীমা অনুযায়ী)</h4>
-                        <p class="text-gray-600">ℹ️ প্যাকেজ অনুযায়ী নির্ধারিত সীমার বাইরে ফ্লেক্সিলোড নিতে পারবেন না এবং বকেয়া পরিশোধ ও এডমিন ক্লিয়ার ছাড়া পরবর্তী ধাপ খুলবে না।</p>
-                        
+                        <h4 class="font-bold text-blue-900 border-b pb-1.5"><i class="fa-solid fa-mobile-screen-button"></i> মোবাইল ফ্লেক্সিলোড রিকোয়েস্ট নোট (প্যাকেজ সীমা অনুযায়ী)</h4>
+                        <p class="text-gray-600">ℹ️ প্যাকেজ অনুযায়ী নির্ধারিত সীমার বাইরে রিকোয়েস্ট করা যাবে না এবং পূর্বের হিসাব ক্লিয়ার ছাড়া পরবর্তী ধাপ খুলবে না।</p>
+
                         <div>
                             <label class="font-semibold block mb-0.5">অপারেটর সিলেক্ট করুন:</label>
                             <select id="rechOperator" class="w-full p-2 border rounded outline-none">
@@ -436,7 +490,7 @@
 
                         <div class="bg-blue-50 p-3 rounded border border-blue-200 space-y-2">
                             <p class="font-bold text-blue-900 text-[11px]"><i class="fa-solid fa-id-card"></i> ভেরিফিকেশন ডকুমেন্ট (ফেস ছবি ও এনআইডি স্ক্যান কপি):</p>
-                            
+
                             <div class="space-y-1">
                                 <label class="block font-semibold text-[11px]">১. লাইভ ফেস ছবি:</label>
                                 <div class="flex items-center space-x-2">
@@ -476,9 +530,9 @@
                     </div>
 
                     <form id="billForm" onsubmit="submitBillRequest(event)" class="space-y-2.5 bg-white p-3.5 rounded border shadow-sm">
-                        <h4 class="font-bold text-emerald-900 border-b pb-1.5"><i class="fa-solid fa-bolt"></i> পে বিল — BPDB (Prepaid) বিদ্যুৎ বিল আবেদন</h4>
+                        <h4 class="font-bold text-emerald-900 border-b pb-1.5"><i class="fa-solid fa-bolt"></i> পে বিল — BPDB (Prepaid) বিদ্যুৎ বিল নোট ও ট্র্যাকিং</h4>
                         <p class="text-emerald-800 font-bold bg-emerald-50 p-2 rounded border border-emerald-200 text-[11px]">
-                            ⚡ ১০০ টাকা থেকে ৫০০ টাকা পর্যন্ত আবেদন করতে পারবেন মাত্র ১০ টাকা সার্ভিস চার্জে (প্যাকেজ যোগ্যতা অনুযায়ী)!
+                            ⚡ ১০০ টাকা থেকে ৫০০ টাকা পর্যন্ত হিসাব/রিকোয়েস্ট নোট রাখতে পারবেন ১০ টাকা সার্ভিস চার্জে (প্যাকেজ যোগ্যতা অনুযায়ী)!
                         </p>
 
                         <div>
@@ -547,31 +601,34 @@
                     হটলাইন, জরুরী সেবা, পুলিশ, ফায়ার সার্ভিস, হাসপাতাল ও ৬৪ জেলার দূরত্ব ও লোকেশন
                 </div>
 
-                <!-- Permanent Driving License & BRTA Info Box -->
+                <!-- Driving License & BRTA Info Box -->
                 <div class="bg-emerald-50 border-2 border-emerald-400 p-3 rounded-lg shadow-sm space-y-1.5 text-xs text-emerald-950 leading-relaxed">
-                    <p class="font-extrabold text-emerald-900 text-sm"><i class="fa-solid fa-id-card-clip"></i> ড্রাইভিং লাইসেন্স ও গাড়ির কাগজপত্র বিশেষ সুবিধা</p>
+                    <p class="font-extrabold text-emerald-900 text-sm"><i class="fa-solid fa-id-card-clip"></i> ড্রাইভিং লাইসেন্স ও গাড়ির কাগজপত্র তথ্য ও সহায়তা গাইড</p>
                     <p class="font-semibold">
-                        আপনাদের ড্রাইভিং লাইসেন্সের যে কোন সমস্যার জন্য আমাদের সাথে হটলাইনে বা WhatsApp এ যোগাযোগ করতে পারেন, এবং নতুন লাইসেন্স করতে বা শ্রেণি আপডেট করতে বা রিনিউ করতে একদম BRTA অফিস খরচে করতে পারেন। আমাদের (টিপের হিসাব) এই অ্যাপটি ব্যবহার করার কারণে এই সুবিধা আপনারা সব সময় পাবেন বা যে কোন গাড়ির কাগজ পত্রের তথ্য জানতে পারবেন।
+                        ড্রাইভিং লাইসেন্স বা গাড়ির কাগজপত্র সংক্রান্ত তথ্য ও প্রয়োজনীয় সহায়তার জন্য হটলাইন বা WhatsApp-এ যোগাযোগ করতে পারেন। চালকদের সুবিধার্থে প্রয়োজনীয় তথ্য ও লিংক একসাথে রাখা হয়েছে।
                     </p>
                 </div>
 
                 <!-- BRTA Service Box -->
                 <div class="bg-sky-50 border-2 border-sky-400 p-3 rounded-lg shadow-sm space-y-2 text-xs">
-                    <p class="font-extrabold text-sky-950 text-sm"><i class="fa-solid fa-car-side"></i> BRTA সার্ভিস বক্স</p>
+                    <p class="font-extrabold text-sky-950 text-sm"><i class="fa-solid fa-car-side"></i> BRTA সেবা ও লিংকসমূহ</p>
+                    <p class="text-[11px] text-sky-900 font-semibold leading-relaxed">
+                        এই ৪টি লিংক দিয়ে BRTA কাস্টমার বা আপনারা নিজেরাই নিজেদের BSP লগইন করতে পারবেন, গাড়ির ক্যালকুলেশন দেখতে পারবেন, ড্রাইভিং লাইসেন্স বা ই-পেপার স্ক্যান করতে পারবেন এবং ড্রাইভিং লাইসেন্স রেফারেন্স নম্বর ও প্রয়োজনীয় তথ্য দিয়ে চেক করতে পারবেন।
+                    </p>
                     <div class="space-y-1.5">
-                        <a href="https://bsp.brta.gov.bd/login" target="_blank" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
+                        <a href="https://bsp.brta.gov.bd/login" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
                             <span>১/ BSP লগইন</span>
                             <i class="fa-solid fa-arrow-up-right-from-square text-sky-700"></i>
                         </a>
-                        <a href="https://bsp.brta.gov.bd/registeredVehicleFeesIndex" target="_blank" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
+                        <a href="https://bsp.brta.gov.bd/registeredVehicleFeesIndex" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
                             <span>২/ BSP ফি ক্যালকুলেটর নিবন্ধিত যানবাহন</span>
                             <i class="fa-solid fa-arrow-up-right-from-square text-sky-700"></i>
                         </a>
-                        <a href="https://bsp.brta.gov.bd/dlVerification" target="_blank" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
+                        <a href="https://bsp.brta.gov.bd/dlVerification" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
                             <span>৩/ ড্রাইভিং লাইসেন্স যাচাইকরণ</span>
                             <i class="fa-solid fa-arrow-up-right-from-square text-sky-700"></i>
                         </a>
-                        <a href="https://bsp.brta.gov.bd/qr/qrScanner" target="_blank" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
+                        <a href="https://bsp.brta.gov.bd/qr/qrScanner" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between bg-white p-2 rounded border border-sky-200 font-bold text-sky-900 hover:bg-sky-100">
                             <span>৪/ ই-ট্যাক্স টোকেন, ই-লাইসেন্স, ই-ফিটনেস - QR কোড স্ক্যানার</span>
                             <i class="fa-solid fa-arrow-up-right-from-square text-sky-700"></i>
                         </a>
@@ -593,19 +650,19 @@
                     <div class="space-y-2">
                         <div class="bg-white p-2.5 rounded border border-purple-200 space-y-1">
                             <p class="font-bold text-purple-900">১/ মাসিক প্যাকেজ - ২০ টাকা</p>
-                            <p class="text-[11px] text-gray-700">শুরুতে ফ্লেক্সিলোড ৫০ টাকা → পরিশোধ ও এডমিন ক্লিয়ারের পর ২য় বার ৭০ টাকা → এরপর ১০০ টাকা। এভাবে ৫ মাস পরিশোধের পর সর্বোচ্চ ফ্লেক্সিলোড ৩০০ টাকা। এ প্যাকেজে লোন ১০০০ টাকা ও বিদ্যুৎ বিল ৫০০ টাকা সরাসরি প্রযোজ্য নয়; নিয়মিত ট্রিপ ও লেনদেনে ধাপে ধাপে আপডেট উন্মুক্ত হবে।</p>
+                            <p class="text-[11px] text-gray-700">শুরুতে ফ্লেক্সিলোড সীমা ৫০ টাকা → পরিশোধ ও এডমিন ক্লিয়ারের পর ২য় বার ৭০ টাকা → এরপর ১০০ টাকা। এভাবে ৫ মাস পরিশোধের পর সর্বোচ্চ সীমা ৩০০ টাকা। এ প্যাকেজে উচ্চতর নোট/বিল সুবিধা সরাসরি প্রযোজ্য নয়; নিয়মিত ট্রিপ ও লেনদেনে ধাপে ধাপে আপডেট উন্মুক্ত হবে।</p>
                         </div>
                         <div class="bg-white p-2.5 rounded border border-purple-200 space-y-1">
                             <p class="font-bold text-purple-900">২/ এক বছরের প্যাকেজ - ২৪০ টাকা</p>
-                            <p class="text-[11px] text-gray-700">প্রথমবার ফ্লেক্সিলোড ১০০ টাকা → পরিশোধ ও এডমিন এন্ট্রির পর ২য় বার ২০০ টাকা → এরপর সর্বোচ্চ ৩০০ টাকা। যেকোনো পরিমাণে ১০ বার ফ্লেক্সিলোড পরিশোধের পর ১০ টাকা সার্ভিস চার্জে ৫০০ টাকা বিদ্যুৎ বিল এবং ৩০ টাকা চার্জে ৫০০ টাকা পর্যন্ত লোন সুবিধা পাওয়া যাবে। পূর্বের বকেয়া পরিশোধ ও এডমিন ক্লিয়ার ছাড়া নতুন আবেদন করা যাবে না।</p>
+                            <p class="text-[11px] text-gray-700">প্রথমবার ফ্লেক্সিলোড সীমা ১০০ টাকা → পরিশোধ ও এডমিন এন্ট্রির পর ২য় বার ২০০ টাকা → এরপর সর্বোচ্চ ৩০০ টাকা। যেকোনো পরিমাণে ১০ বার ফ্লেক্সিলোড পরিশোধের পর ১০ টাকা সার্ভিস চার্জে ৫০০ টাকা বিদ্যুৎ বিল নোট এবং ৩০ টাকা চার্জে ৫০০ টাকা পর্যন্ত লোন/সহায়তা নোট সুবিধা পাওয়া যাবে। পূর্বের বকেয়া পরিশোধ ও এডমিন ক্লিয়ার ছাড়া নতুন আবেদন করা যাবে না।</p>
                         </div>
                         <div class="bg-white p-2.5 rounded border border-purple-200 space-y-1">
                             <p class="font-bold text-purple-900">৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা</p>
-                            <p class="text-[11px] text-gray-700">প্রথমবার থেকেই ফ্লেক্সিলোড সর্বোচ্চ ৩০০ টাকা পর্যন্ত নেওয়া যাবে। পরিশোধ ও এডমিন যাচাইয়ের পর ফ্লেক্সিলোড, বিদ্যুৎ বিল ও ৫০০ টাকা পর্যন্ত লোন আবেদন করা যাবে। যেকোনোটি ৭ বার নেওয়া ও পরিশোধের পর সর্বোচ্চ ১,০০০ টাকা লোন নেওয়া যাবে এবং মোট ৩টি গাড়ি যুক্ত করে হিসাব রাখা যাবে।</p>
+                            <p class="text-[11px] text-gray-700">প্রথমবার থেকেই ফ্লেক্সিলোড সর্বোচ্চ ৩০০ টাকা পর্যন্ত নেওয়া যাবে। পরিশোধ ও এডমিন যাচাইয়ের পর ফ্লেক্সিলোড, বিদ্যুৎ বিল ও ৫০০ টাকা পর্যন্ত লোন/সহায়তা নোট রাখা যাবে। যেকোনোটি ৭ বার নেওয়া ও পরিশোধের পর সর্বোচ্চ ১,০০০ টাকা পর্যন্ত রাখা যাবে এবং মোট ৩টি গাড়ি যুক্ত করে হিসাব রাখা যাবে।</p>
                         </div>
                         <div class="bg-white p-2.5 rounded border-2 border-amber-400 space-y-1">
                             <p class="font-bold text-amber-900">৪/ তিন বছরের প্যাকেজ VIP - ৭২০ টাকা (এক্টিভ হলে ৫ বছর মেয়াদ)</p>
-                            <p class="text-[11px] text-gray-700">VIP প্যাকেজ এক্টিভ হলে ৫ বছর মেয়াদ ও সর্বোচ্চ ১০টি গাড়ির হিসাব যুক্ত করা যাবে। ফ্লেক্সিলোড, বিদ্যুৎ বিল ও লোন—তিনটি সেবাই একসাথে নেওয়া যাবে (৫০০৳ পর্যন্ত ১০৳ চার্জ ও ১০০০৳ পর্যন্ত ১৫৳ চার্জ)। ৭ দিনের মধ্যে পরিশোধ ও এডমিন ক্লিয়ার হলে পুনরায় নেওয়া যাবে।</p>
+                            <p class="text-[11px] text-gray-700">VIP প্যাকেজ এক্টিভ হলে ৫ বছর মেয়াদ ও সর্বোচ্চ ১০টি গাড়ির হিসাব যুক্ত করা যাবে। ফ্লেক্সিলোড, বিদ্যুৎ বিল ও লোন নোট—তিনটি সেবাই একসাথে রাখা যাবে (৫০০৳ পর্যন্ত ১০৳ চার্জ ও ১০০০৳ পর্যন্ত ১৫৳ চার্জ)। ৭ দিনের মধ্যে পরিশোধ ও এডমিন ক্লিয়ার হলে পুনরায় নেওয়া যাবে।</p>
                         </div>
                     </div>
                 </div>
@@ -632,14 +689,13 @@
                             <i class="fa-solid fa-phone-volume text-base text-indigo-700"></i>
                             <span>হটলাইন (কল করুন): 09638-639227</span>
                         </a>
-                        <a href="https://wa.me/8801711573501" target="_blank" class="flex items-center space-x-2 bg-green-50 text-green-800 p-2 rounded border border-green-200 font-bold">
+                        <a href="https://wa.me/8801711573501" target="_blank" rel="noopener noreferrer" class="flex items-center space-x-2 bg-green-50 text-green-800 p-2 rounded border border-green-200 font-bold">
                             <i class="fa-brands fa-whatsapp text-base text-green-600"></i>
                             <span>WhatsApp/Call: 01711-573501</span>
                         </a>
                     </div>
                     <div class="pt-1 text-[11px] space-y-1 text-gray-700">
                         <p><i class="fa-solid fa-wallet text-pink-600"></i> বিকাশ/নগদ: <strong>01711-573501</strong></p>
-                        <p><i class="fa-solid fa-wallet text-purple-600"></i> রকেট এজেন্ট: <strong>01613-573627</strong></p>
                     </div>
                 </div>
 
@@ -666,82 +722,160 @@
             </div>
 
             <!-- Admin Control Panel (Visible Only to Mukul: 01713573627) -->
-            <div id="adminView" class="hidden space-y-4">
-                <div class="bg-yellow-100 border border-yellow-400 p-3 rounded text-xs text-yellow-900 font-semibold space-y-2">
-                    <div class="flex justify-between items-center">
-                        <span><i class="fa-solid fa-user-shield"></i> এডমিন কন্ট্রোল প্যানেল (মুকুল: 01713573627)</span>
-                        <button type="button" onclick="logout()" class="bg-red-600 text-white px-2 py-1 rounded text-[10px]">লগআউট</button>
+            <div id="adminView" class="hidden space-y-3">
+                <div class="bg-yellow-100 border border-yellow-400 p-2.5 rounded text-xs text-yellow-900 font-semibold space-y-2">
+                    <div class="flex justify-between items-center gap-2">
+                        <span><i class="fa-solid fa-user-shield"></i> এডমিন কন্ট্রোল প্যানেল (01713573627)</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="resetAdminPanelFast()" class="bg-blue-700 text-white px-2 py-1 rounded text-[10px] font-bold">
+                                <i class="fa-solid fa-rotate-right"></i> রিসেট
+                            </button>
+                            <button type="button" onclick="logout()" class="bg-red-600 text-white px-2 py-1 rounded text-[10px]">লগআউট</button>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-yellow-300 text-[11px]">
-                        <p>মোট নিবন্ধিত গাড়ি/ইউজার: <strong id="adminTotalCarsCount" class="text-purple-900">০</strong></p>
-                        <p>মেয়াদোত্তীর্ণ/বকেয়া: <strong id="adminUnpaidCount" class="text-red-700">০</strong></p>
-                        <p>লোন/রিচার্জ/বিল দেওয়া: <strong id="adminDisbursedCount" class="text-green-700">০</strong></p>
-                        <p>মোট রিজেক্ট রেকর্ড: <strong id="adminRejectedCount" class="text-red-800">০</strong></p>
+                    <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-yellow-300 text-[10px]">
+                        <p>মোট ইউজার: <strong id="adminTotalCarsCount" class="text-purple-900">০</strong></p>
+                        <p>মেয়াদোত্তীর্ণ: <strong id="adminUnpaidCount" class="text-red-700">০</strong></p>
+                        <p>সক্রিয়/সম্পন্ন: <strong id="adminDisbursedCount" class="text-green-700">০</strong></p>
+                        <p>বাতিল রেকর্ড: <strong id="adminRejectedCount" class="text-red-800">০</strong></p>
                     </div>
                     <div>
-                        <input type="text" id="adminSearchInput" oninput="renderAdminPanel()" placeholder="নম্বর, নাম বা গাড়ির নম্বর দিয়ে কাস্টমার খুঁজুন..." class="w-full p-2 border rounded text-xs bg-white text-gray-800 outline-none">
+                        <input type="text" id="adminSearchInput" oninput="renderAdminPanel()" placeholder="নম্বর, নাম বা গাড়ির নম্বর দিয়ে খুঁজুন..." class="w-full p-1.5 border rounded text-xs bg-white text-gray-800 outline-none">
                     </div>
                 </div>
 
-                <!-- Admin Master Transaction & Usage Summary Box -->
-                <div class="bg-emerald-50 border-2 border-emerald-400 p-3 rounded space-y-2 text-xs shadow-sm">
-                    <h4 class="font-extrabold text-emerald-950 border-b border-emerald-200 pb-1"><i class="fa-solid fa-table-list"></i> মাস্টার লেনদেন, প্যাকেজ মেয়াদ ও ব্যবহার ট্র্যাকার বক্স</h4>
-                    <p class="text-[10px] text-emerald-800">💡 কে কোন প্যাকেজ/প্যানেলে আছে, মেয়াদ কত দিন বাকি, ছবি, NID ১ম/২য় পাঠ, লাইসেন্স ১ম/২য় পাঠ, লেনদেনের সংখ্যা, মোট নেওয়া টাকা, সার্ভিস চার্জ, প্যাকেজ ফি ও ব্যবহার এখানে দেখা যায়।</p>
-                    <div id="adminMasterLedgerBox" class="space-y-2 max-h-80 overflow-y-auto">
-                        <p class="text-[11px] text-gray-500">তথ্য লোড হচ্ছে...</p>
+                <!-- Payment Documents Box -->
+                <div class="bg-amber-50 border-2 border-amber-400 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxPaymentDocs')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-amber-950 bg-amber-100">
+                        <span><i class="fa-solid fa-receipt"></i> পেমেন্ট ডকুমেন্টস ও রিকোয়েস্ট বক্স</span>
+                        <span id="adminPaymentDocsCountBadge" class="text-[10px] bg-amber-800 text-white px-2 py-0.5 rounded">০টি</span>
+                    </button>
+                    <div id="boxPaymentDocs" class="p-2.5 space-y-2 max-h-72 overflow-y-auto">
+                        <div id="adminPaymentDocsBox" class="space-y-2">
+                            <p class="text-[11px] text-gray-500">কোনো পেমেন্ট ডকুমেন্ট নেই।</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Broadcast or Individual Message Box with Sound -->
-                <div class="bg-indigo-50 border border-indigo-200 p-3 rounded space-y-2 text-xs shadow-sm">
-                    <h4 class="font-bold text-indigo-900 border-b border-indigo-200 pb-1"><i class="fa-solid fa-bullhorn"></i> মেসেজ ও সাউন্ড নোটিফিকেশন পাঠান</h4>
-                    <div class="grid grid-cols-2 gap-2">
-                        <select id="msgTargetMode" onchange="toggleIndividualPhoneInput()" class="p-2 border rounded bg-white text-xs outline-none">
-                            <option value="all">সব কাস্টমারকে একসাথে</option>
-                            <option value="single">নির্দিষ্ট একজনকে আলাদাভাবে</option>
-                        </select>
-                        <input type="tel" id="msgTargetPhone" placeholder="কাস্টমারের নম্বর (017...)" class="p-2 border rounded bg-white text-xs outline-none hidden">
-                    </div>
-                    <div class="flex gap-2">
-                        <input type="text" id="adminBroadcastInput" placeholder="মেসেজ লিখুন (সাউন্ডসহ নোটিফিকেশন যাবে)..." class="flex-1 p-2 border rounded bg-white text-xs outline-none">
-                        <button type="button" onclick="sendAdminMessage()" class="bg-indigo-700 text-white px-3 py-2 rounded font-bold text-xs">পাঠান</button>
-                    </div>
-                </div>
-
-                <!-- Single Box: All Sent Messages & Recipients -->
-                <div class="bg-blue-50 border border-blue-200 p-3 rounded space-y-2 text-xs shadow-sm">
-                    <h4 class="font-bold text-blue-900 border-b border-blue-200 pb-1"><i class="fa-solid fa-paper-plane"></i> যাদের মেসেজ পাঠানো হয়েছে (একক মেসেজ বক্স)</h4>
-                    <div id="adminMessagedRecipientsBox" class="space-y-1.5 max-h-36 overflow-y-auto">
-                        <p class="text-[11px] text-gray-500">কোনো মেসেজ পাঠানো হয়নি।</p>
+                <!-- 1. Global All-User Lock Box (Compact Toggle) -->
+                <div class="bg-red-50 border-2 border-red-400 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxGlobalLock')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-red-900 bg-red-100/70">
+                        <span><i class="fa-solid fa-lock"></i> সবাইকে লক / আনলক (মেসেজসহ)</span>
+                        <span id="globalLockStatusBadge" class="text-[10px] bg-green-600 text-white px-2 py-0.5 rounded">সবাই চালু</span>
+                    </button>
+                    <div id="boxGlobalLock" class="hidden p-2.5 space-y-2">
+                        <input type="text" id="globalLockMsgInput" placeholder="সবাই স্ক্রিনে কী মেসেজ দেখবে তা লিখুন..." class="w-full p-2 border rounded bg-white text-xs outline-none">
+                        <div class="flex gap-2">
+                            <button type="button" onclick="activateGlobalLock()" class="flex-1 bg-red-600 text-white py-1.5 rounded font-bold text-[11px]">
+                                <i class="fa-solid fa-lock"></i> সবাইকে লক করুন
+                            </button>
+                            <button type="button" onclick="deactivateGlobalLock()" class="flex-1 bg-green-600 text-white py-1.5 rounded font-bold text-[11px]">
+                                <i class="fa-solid fa-lock-open"></i> সবাইকে ছাড়ুন (Unlock)
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Active / Pending Loan, Flexiload & Bill Applications Entry Box -->
-                <div class="bg-purple-50 border border-purple-200 p-3 rounded space-y-2 text-xs shadow-sm">
-                    <h4 class="font-bold text-purple-900 border-b border-purple-200 pb-1"><i class="fa-solid fa-list-check"></i> চলমান ও পেন্ডিং লোন / ফ্লেক্সিলোড / পে বিল আবেদন বক্স</h4>
-                    <p class="text-[10px] text-purple-700">💡 ছবি বা ডকুমেন্ট বড় করে দেখতে ও ডাউনলোড করতে ছবির ওপর ক্লিক করুন। পরিশোধ/পেইড হলে নিচের কমপ্লিট বক্সে চলে যাবে।</p>
-                    <div id="adminAllApplicationsBox" class="space-y-2 max-h-64 overflow-y-auto">
-                        <p class="text-[11px] text-gray-500">কোনো সক্রিয় বা পেন্ডিং আবেদন নেই।</p>
+                <!-- 2. Master Transaction & Usage Summary Box (Compact Toggle) -->
+                <div class="bg-emerald-50 border border-emerald-400 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxMasterLedger')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-emerald-950 bg-emerald-100/70">
+                        <span><i class="fa-solid fa-table-list"></i> মাস্টার লেনদেন ও ব্যবহার ট্র্যাকার</span>
+                        <i class="fa-solid fa-chevron-down text-emerald-800"></i>
+                    </button>
+                    <div id="boxMasterLedger" class="hidden p-2.5 space-y-2">
+                        <div id="adminMasterLedgerBox" class="space-y-2 max-h-72 overflow-y-auto">
+                            <p class="text-[11px] text-gray-500">তথ্য লোড হচ্ছে...</p>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Completed Box: Paid Loans, Flexiloads & Bills -->
-                <div class="bg-green-50 border border-green-300 p-3 rounded space-y-2 text-xs shadow-sm">
-                    <h4 class="font-bold text-green-900 border-b border-green-200 pb-1"><i class="fa-solid fa-circle-check"></i> কমপ্লিট বক্স (পেইড ও সম্পন্ন লোন / ফ্লেক্সিলোড / পে বিল)</h4>
-                    <div id="adminCompletedBox" class="space-y-2 max-h-60 overflow-y-auto">
-                        <p class="text-[11px] text-gray-500">এখনো কোনো কমপ্লিট রেকর্ড নেই।</p>
+                <!-- 3. Message Box (Compact Toggle) -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxSendMsg')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-indigo-900 bg-indigo-100/70">
+                        <span><i class="fa-solid fa-bullhorn"></i> মেসেজ পাঠান (সাউন্ডসহ)</span>
+                        <i class="fa-solid fa-chevron-down text-indigo-800"></i>
+                    </button>
+                    <div id="boxSendMsg" class="hidden p-2.5 space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="msgTargetMode" onchange="toggleIndividualPhoneInput()" class="p-1.5 border rounded bg-white text-xs outline-none">
+                                <option value="all">সব কাস্টমারকে একসাথে</option>
+                                <option value="single">নির্দিষ্ট একজনকে আলাদাভাবে</option>
+                            </select>
+                            <input type="tel" id="msgTargetPhone" placeholder="কাস্টমারের নম্বর (017...)" class="p-1.5 border rounded bg-white text-xs outline-none hidden">
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="adminBroadcastInput" placeholder="মেসেজ লিখুন..." class="flex-1 p-1.5 border rounded bg-white text-xs outline-none">
+                            <button type="button" onclick="sendAdminMessage()" class="bg-indigo-700 text-white px-3 py-1.5 rounded font-bold text-xs">পাঠান</button>
+                        </div>
+                        <div id="adminMessagedRecipientsBox" class="space-y-1 max-h-32 overflow-y-auto pt-1"></div>
                     </div>
                 </div>
 
-                <!-- Admin Records & Documents -->
-                <div id="adminRecordsBox" class="space-y-2 text-xs"></div>
+                <!-- 4. Active / Pending Loan, Flexiload & Bill Box (Compact Toggle) -->
+                <div class="bg-purple-50 border border-purple-200 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxActiveApps')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-purple-900 bg-purple-100/70">
+                        <span><i class="fa-solid fa-list-check"></i> চলমান / পেন্ডিং / বাতিল লেনদেন বক্স</span>
+                        <i class="fa-solid fa-chevron-down text-purple-800"></i>
+                    </button>
+                    <div id="boxActiveApps" class="hidden p-2.5 space-y-2">
+                        <div id="adminAllApplicationsBox" class="space-y-2 max-h-64 overflow-y-auto">
+                            <p class="text-[11px] text-gray-500">কোনো আবেদন নেই।</p>
+                        </div>
+                    </div>
+                </div>
 
-                <div class="space-y-3">
-                    <h3 class="font-bold text-sm text-gray-800">সকল কাস্টমার, প্যাকেজ ও মেয়াদ, গাড়ির তথ্য, লোন, ফ্লেক্সিলোড, বিল ও পেমেন্ট তালিকা:</h3>
-                    <div id="adminUserList" class="space-y-3"></div>
+                <!-- 5. Completed Box (Compact Toggle) -->
+                <div class="bg-green-50 border border-green-300 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxCompleted')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-green-900 bg-green-100/70">
+                        <span><i class="fa-solid fa-circle-check"></i> কমপ্লিট (পেইড) বক্স</span>
+                        <i class="fa-solid fa-chevron-down text-green-800"></i>
+                    </button>
+                    <div id="boxCompleted" class="hidden p-2.5 space-y-2">
+                        <div id="adminCompletedBox" class="space-y-2 max-h-56 overflow-y-auto">
+                            <p class="text-[11px] text-gray-500">কোনো কমপ্লিট রেকর্ড নেই।</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. All Customers, PIN, Password Change, Delete, Package Revert, Lock/Unlock, Days & Limit Control -->
+                <div class="bg-white border border-purple-300 rounded-lg overflow-hidden text-xs shadow-sm">
+                    <button type="button" onclick="toggleAdminSection('boxAllUsers')" class="w-full p-2.5 flex justify-between items-center font-extrabold text-purple-950 bg-purple-100">
+                        <span><i class="fa-solid fa-users-gear"></i> কাস্টমার পিন, পাসওয়ার্ড, প্যাকেজ, ডিলিট ও লক কন্ট্রোল</span>
+                        <i class="fa-solid fa-chevron-down text-purple-900"></i>
+                    </button>
+                    <div id="boxAllUsers" class="p-2.5 space-y-2">
+                        <div id="adminRecordsBox" class="space-y-2 text-xs"></div>
+                        <div id="adminUserList" class="space-y-2.5"></div>
+                    </div>
                 </div>
             </div>
         </main>
+
+        <!-- Promo Popup Modal -->
+        <div id="promoPopupModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-2xl overflow-hidden border-2 border-purple-800 shadow-2xl text-xs">
+                <div class="purple-bg text-white px-4 py-3 flex justify-between items-center">
+                    <strong class="text-sm"><i class="fa-solid fa-truck-moving text-yellow-300"></i> টিপের হিসাব — বিশেষ অফার</strong>
+                    <button type="button" onclick="closePromoPopup()" class="text-yellow-300 font-bold text-lg">&times;</button>
+                </div>
+                <div class="p-4 space-y-2.5 text-gray-800 leading-relaxed">
+                    <p class="font-bold text-purple-900 text-sm">চালক ও গাড়ির মালিকদের প্রতিদিনের সহজ সমাধান:</p>
+                    <ul class="list-disc pl-4 space-y-1 text-[11px]">
+                        <li>ট্রিপের ভাড়া, তেল/গ্যাস, টোল, খোরাকি, পুলিশ ও শ্রমিক খরচের হিসাব</li>
+                        <li>রিকোয়েস্ট নোট, ফ্লেক্সিলোড ও BPDB বিদ্যুৎ বিল হিসাব ট্র্যাকিং</li>
+                        <li>পার্টি ডিরেক্টরি, ৬৪ জেলার দূরত্ব, জরুরি সেবা ও গুগল ম্যাপস</li>
+                    </ul>
+                    <div class="bg-amber-50 border border-amber-300 rounded-lg p-2.5 text-[11px] text-amber-950 space-y-0.5">
+                        <p class="font-extrabold">প্রথম ৫ দিন ফ্রি ট্রায়াল! এরপর মাসিক মাত্র ২০ টাকা।</p>
+                        <p>WhatsApp / বিকাশ / নগদ: <strong>01711-573501</strong></p>
+                        <p>হটলাইন: <a href="tel:09638639227" class="text-blue-700 underline font-bold">09638-639227</a></p>
+                    </div>
+                    <button type="button" onclick="closePromoPopup()" class="w-full purple-bg text-white font-bold py-2.5 rounded-lg shadow hover:bg-purple-900">
+                        অ্যাপে ফিরে যান
+                    </button>
+                </div>
+            </div>
+        </div>
 
         <!-- Camera Modal -->
         <div id="cameraModal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
@@ -786,7 +920,7 @@
                 </div>
                 <form onsubmit="submitPackageRequest(event)" class="space-y-2.5">
                     <div class="bg-amber-50 p-2 rounded text-[11px] font-bold text-amber-900">
-                        বিকাশ/নগদ: <strong>01711-573501</strong> | রকেট: <strong>01613-573627</strong>
+                        বিকাশ/নগদ: <strong>01711-573501</strong>
                     </div>
                     <div>
                         <label class="font-semibold block mb-0.5">প্যাকেজ নির্বাচন করুন:</label>
@@ -813,7 +947,7 @@
             </div>
         </div>
 
-        <!-- Vehicle Info Edit Modal (Supports Multiple Vehicles per Package) -->
+        <!-- Vehicle Info Edit Modal -->
         <div id="vehicleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-sm rounded-xl p-4 shadow-xl text-xs space-y-3 max-h-[90vh] overflow-y-auto">
                 <div class="flex justify-between items-center border-b pb-2">
@@ -890,21 +1024,20 @@
         <div id="repayModal" class="hidden fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-sm rounded-xl p-4 shadow-xl text-xs space-y-3">
                 <div class="flex justify-between items-center border-b pb-2">
-                    <h3 class="font-bold text-purple-900 text-sm"><i class="fa-solid fa-money-bill-wave"></i> লোন পরিশোধ ফরম</h3>
+                    <h3 class="font-bold text-purple-900 text-sm"><i class="fa-solid fa-money-bill-wave"></i> হিসাব পরিশোধ ফরম</h3>
                     <button type="button" onclick="closeRepayModal()" class="text-gray-500 hover:text-red-600 font-bold text-base">&times;</button>
                 </div>
 
                 <form onsubmit="submitLoanRepayment(event)" class="space-y-2">
                     <input type="hidden" id="repayLoanId" value="">
                     <div class="bg-amber-50 p-2 rounded text-[11px] font-bold text-amber-900">
-                        বিকাশ/নগদ: <strong>01711-573501</strong> | রকেট: <strong>01613-573627</strong> | হটলাইন: <strong>09638-639227</strong>
+                        বিকাশ/নগদ: <strong>01711-573501</strong> | হটলাইন: <strong>09638-639227</strong>
                     </div>
                     <div>
                         <label class="font-semibold block mb-0.5">টাকা কোন মাধ্যমে পাঠিয়েছেন:</label>
                         <select id="repayMethod" class="w-full p-2 border rounded outline-none">
                             <option value="বিকাশ">বিকাশ (01711-573501)</option>
                             <option value="নগদ">নগদ (01711-573501)</option>
-                            <option value="রকেট">রকেট এজেন্ট (01613-573627)</option>
                         </select>
                     </div>
                     <div>
@@ -933,14 +1066,13 @@
                         মোট প্রদেয়: ৳0
                     </div>
                     <div class="bg-amber-50 p-2 rounded text-[11px] font-bold text-amber-900">
-                        বিকাশ/নগদ: <strong>01711-573501</strong> | রকেট: <strong>01613-573627</strong> | হটলাইন: <strong>09638-639227</strong>
+                        বিকাশ/নগদ: <strong>01711-573501</strong> | হটলাইন: <strong>09638-639227</strong>
                     </div>
                     <div>
                         <label class="font-semibold block mb-0.5">টাকা কোন মাধ্যমে পাঠিয়েছেন:</label>
                         <select id="rechRepayMethod" class="w-full p-2 border rounded outline-none">
                             <option value="বিকাশ">বিকাশ (01711-573501)</option>
                             <option value="নগদ">নগদ (01711-573501)</option>
-                            <option value="রকেট">রকেট এজেন্ট (01613-573627)</option>
                         </select>
                     </div>
                     <div>
@@ -969,14 +1101,13 @@
                         মোট প্রদেয়: ৳0
                     </div>
                     <div class="bg-amber-50 p-2 rounded text-[11px] font-bold text-amber-900">
-                        বিকাশ/নগদ: <strong>01711-573501</strong> | রকেট: <strong>01613-573627</strong> | হটলাইন: <strong>09638-639227</strong>
+                        বিকাশ/নগদ: <strong>01711-573501</strong> | হটলাইন: <strong>09638-639227</strong>
                     </div>
                     <div>
                         <label class="font-semibold block mb-0.5">টাকা কোন মাধ্যমে পাঠিয়েছেন:</label>
                         <select id="billRepayMethod" class="w-full p-2 border rounded outline-none">
                             <option value="বিকাশ">বিকাশ (01711-573501)</option>
                             <option value="নগদ">নগদ (01711-573501)</option>
-                            <option value="রকেট">রকেট এজেন্ট (01613-573627)</option>
                         </select>
                     </div>
                     <div>
@@ -1013,7 +1144,7 @@
         </nav>
     </div>
 
-    <!-- Application Script Logic (Refactored & Fast Linked) -->
+    <!-- Application Script Logic -->
     <script>
         const firebaseConfig = {
             databaseURL: "https://trip-hisab-mukul-default-rtdb.firebaseio.com/"
@@ -1027,7 +1158,6 @@
         const ADMIN_PHONE = "01713573627";
         const ADMIN_PASS = "1320";
         const BKASH_NAGAD_LINE = "01711-573501";
-        const ROCKET_LINE = "01613-573627";
         const HOTLINE_NUMBER = "09638-639227";
 
         const DISTRICTS_DATA = [
@@ -1114,6 +1244,8 @@
         ];
 
         let currentUser = JSON.parse(localStorage.getItem('trip_current_user')) || null;
+        let soundEnabled = localStorage.getItem('trip_sound_enabled') !== 'off';
+        let globalLockConfig = { locked: false, message: "" };
         let usersDB = [];
         let vehiclesDB = {};
         let tripsDB = [];
@@ -1140,7 +1272,123 @@
         let currentContactTab = 'dist';
         let activeViewName = 'auth';
 
-        // Helper: Link and refresh all dependent UI states smoothly
+        function toggleAdminSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function updateSoundButtonUI() {
+            const btn = document.getElementById('soundToggleBtn');
+            if (!btn) return;
+            if (soundEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-volume-high"></i> সাউন্ড চালু`;
+                btn.className = "text-[10px] bg-purple-950 text-yellow-300 border border-yellow-400 px-2 py-0.5 rounded shadow font-bold";
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark"></i> সাউন্ড বন্ধ`;
+                btn.className = "text-[10px] bg-gray-800 text-gray-300 border border-gray-500 px-2 py-0.5 rounded shadow font-bold";
+            }
+        }
+
+        function toggleSoundSetting() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('trip_sound_enabled', soundEnabled ? 'on' : 'off');
+            updateSoundButtonUI();
+            if (soundEnabled) playNotificationSound(660, 0.12);
+        }
+
+        function playNotificationSound(freq = 880, dur = 0.25) {
+            if (!soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function playPageTurnSound() {
+            playNotificationSound(520, 0.08);
+        }
+
+        function applyGlobalLockOverlay() {
+            const overlay = document.getElementById('globalLockView');
+            const msgBox = document.getElementById('globalLockMessageBox');
+            const badge = document.getElementById('globalLockStatusBadge');
+            if (badge) {
+                if (globalLockConfig.locked) {
+                    badge.innerText = "সবাই লকড";
+                    badge.className = "text-[10px] bg-red-600 text-white px-2 py-0.5 rounded";
+                } else {
+                    badge.innerText = "সবাই চালু";
+                    badge.className = "text-[10px] bg-green-600 text-white px-2 py-0.5 rounded";
+                }
+            }
+            if (!overlay) return;
+            if (globalLockConfig.locked && (!currentUser || currentUser.phone !== ADMIN_PHONE)) {
+                if (msgBox) msgBox.innerText = globalLockConfig.message || "এডমিন থেকে অ্যাপ সাময়িকভাবে লক করা হয়েছে।";
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function activateGlobalLock() {
+            const msg = document.getElementById('globalLockMsgInput').value.trim();
+            if (!msg) {
+                alert('সবাই স্ক্রিনে কী মেসেজ দেখবে তা লিখুন!');
+                return;
+            }
+            globalLockConfig = { locked: true, message: msg, updatedAt: new Date().toLocaleString() };
+            applyGlobalLockOverlay();
+            db.ref('globalLock').set(globalLockConfig).then(() => {
+                alert('✓ সবাইকে লক করা হয়েছে এবং আপনার মেসেজ সবার স্ক্রিনে দেখাবে!');
+            });
+        }
+
+        function deactivateGlobalLock() {
+            globalLockConfig = { locked: false, message: "", updatedAt: new Date().toLocaleString() };
+            applyGlobalLockOverlay();
+            db.ref('globalLock').set(globalLockConfig).then(() => {
+                alert('✓ সবাইকে আনলক (চালু) করা হয়েছে!');
+            });
+        }
+
+        function checkGlobalLockAndSync() {
+            db.ref('globalLock').once('value').then(snap => {
+                globalLockConfig = snap.val() || { locked: false, message: "" };
+                applyGlobalLockOverlay();
+            });
+        }
+
+        function resetAdminPanelFast() {
+            const searchEl = document.getElementById('adminSearchInput');
+            if (searchEl) searchEl.value = '';
+            const msgInput = document.getElementById('adminBroadcastInput');
+            if (msgInput) msgInput.value = '';
+            const targetPhoneEl = document.getElementById('msgTargetPhone');
+            if (targetPhoneEl) targetPhoneEl.value = '';
+            fetchAllFirebaseData(() => {
+                renderAdminPanel(false);
+            });
+        }
+
+        function openPromoPopup() {
+            const modal = document.getElementById('promoPopupModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closePromoPopup() {
+            const modal = document.getElementById('promoPopupModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         function refreshLinkedStates() {
             if (currentUser) {
                 const freshUser = usersDB.find(u => u.phone === currentUser.phone);
@@ -1161,11 +1409,12 @@
                 renderPersonalNotes();
             }
             if (currentUser && currentUser.phone === ADMIN_PHONE && activeViewName === 'admin') {
-                renderAdminPanel(true);
+                renderAdminPanel(false);
             }
         }
 
         window.onload = function() {
+            updateSoundButtonUI();
             const tripDateInput = document.getElementById('tripDate');
             if (tripDateInput) tripDateInput.valueAsDate = new Date();
 
@@ -1181,8 +1430,13 @@
                 navigator.geolocation.getCurrentPosition(position => {
                     const locField = document.getElementById('loanLocation');
                     if(locField) locField.value = `Lat: ${position.coords.latitude.toFixed(4)}, Lon: ${position.coords.longitude.toFixed(4)}`;
-                });
+                }, () => {});
             }
+
+            db.ref('globalLock').on('value', snap => {
+                globalLockConfig = snap.val() || { locked: false, message: "" };
+                applyGlobalLockOverlay();
+            });
 
             setupRealtimeMessageListener();
 
@@ -1193,6 +1447,7 @@
                 } else {
                     showView('auth');
                 }
+                applyGlobalLockOverlay();
             });
         };
 
@@ -1212,8 +1467,8 @@
                 stats.activeDays[dayKey] = monthKey;
                 stats.lastVisit = now.toLocaleString();
                 usageStatsDB[phone] = stats;
-                visitRef.set(stats);
-            });
+                visitRef.set(stats).catch(() => {});
+            }).catch(() => {});
         }
 
         function getPackageTier(userObj) {
@@ -1228,37 +1483,42 @@
         }
 
         function getRemainingDaysInfo(userObj) {
+            const u = userObj || {};
             const now = new Date().getTime();
-            const tier = getPackageTier(userObj);
-            const { firstDay, cycleStart } = getActiveCycleStartTime(userObj);
-            const hasApprovedPayment = paymentsDB.some(p => p.phone === userObj.phone && p.status === 'approved');
+            const bonusDays = Number(u.bonusDays) || 0;
+            const tier = getPackageTier(u);
+            const { firstDay, cycleStart } = getActiveCycleStartTime(u);
+            const hasApprovedPayment = paymentsDB.some(p => p.phone === u.phone && p.status === 'approved');
 
             let totalDaysAllowed = 5;
             let anchorTime = firstDay;
 
             if (tier === 4) {
                 totalDaysAllowed = 5 * 365;
-                anchorTime = userObj.packageStartDate || cycleStart || firstDay;
+                anchorTime = u.packageStartDate || cycleStart || firstDay;
             } else if (tier === 3) {
                 totalDaysAllowed = 2 * 365;
-                anchorTime = userObj.packageStartDate || cycleStart || firstDay;
+                anchorTime = u.packageStartDate || cycleStart || firstDay;
             } else if (tier === 2) {
                 totalDaysAllowed = 365;
-                anchorTime = userObj.packageStartDate || cycleStart || firstDay;
+                anchorTime = u.packageStartDate || cycleStart || firstDay;
             } else if (tier === 1) {
                 totalDaysAllowed = 30;
-                anchorTime = userObj.packageStartDate || cycleStart || firstDay;
+                anchorTime = u.packageStartDate || cycleStart || firstDay;
             } else {
                 totalDaysAllowed = hasApprovedPayment ? 30 : 5;
                 anchorTime = hasApprovedPayment ? cycleStart : firstDay;
             }
 
-            const elapsedDays = (now - anchorTime) / (1000 * 60 * 60 * 24);
+            totalDaysAllowed += bonusDays;
+
+            const elapsedDays = Math.max(0, (now - anchorTime) / (1000 * 60 * 60 * 24));
             const remDays = Math.ceil(totalDaysAllowed - elapsedDays);
             return {
                 tier,
                 remDays,
-                isExpired: remDays <= 0 && !userObj.manualActive
+                bonusDays,
+                isExpired: remDays <= 0 && !u.manualActive
             };
         }
 
@@ -1293,6 +1553,7 @@
         function getFlexiloadRuleStatus(userPhone) {
             const u = usersDB.find(x => x.phone === userPhone) || currentUser || {};
             const tier = getPackageTier(u);
+            const customBonus = Number(u.customLimitBonus) || 0;
             const base = hasBaseVehicleAndTrip(userPhone);
             const settledRecharges = rechargesDB.filter(r =>
                 r.userPhone === userPhone && (r.status === 'completed' || r.status === 'paid')
@@ -1303,13 +1564,13 @@
             );
 
             if (!base.hasCarAndDriver) {
-                return { allowed: false, reason: "⚠️ আগে গাড়ির নম্বর/সিরিয়াল ও ড্রাইভারের তথ্য এন্ট্রি করুন, তারপরে ফ্লেক্সিলোড নিতে পারবেন।", maxAmount: 0, stageText: "অযোগ্য" };
+                return { allowed: false, reason: "⚠️ আগে গাড়ির নম্বর/সিরিয়াল ও ড্রাইভারের তথ্য এন্ট্রি করুন, তারপরে ফ্লেক্সিলোড নোট রাখতে পারবেন।", maxAmount: 0, stageText: "অযোগ্য" };
             }
             if (!base.hasTrip) {
-                return { allowed: false, reason: "⚠️ আগে অন্তত ১টি ট্রিপ এন্ট্রি দিয়ে আসেন, তারপরে ফ্লেক্সিলোড নিতে পারবেন।", maxAmount: 0, stageText: "অযোগ্য" };
+                return { allowed: false, reason: "⚠️ আগে অন্তত ১টি ট্রিপ এন্ট্রি দিয়ে আসেন, তারপরে ফ্লেক্সিলোড নোট রাখতে পারবেন।", maxAmount: 0, stageText: "অযোগ্য" };
             }
             if (activeRech) {
-                return { allowed: false, reason: `⚠️ আপনার আগের ফ্লেক্সিলোড (৳${activeRech.amount}) পরিশোধ ও এডমিন ক্লিয়ার না হওয়া পর্যন্ত নতুন আবেদন করতে পারবেন না।`, maxAmount: 0, stageText: "বকেয়া/চলমান" };
+                return { allowed: false, reason: `⚠️ আপনার আগের ফ্লেক্সিলোড হিসাব (৳${activeRech.amount}) পরিশোধ ও এডমিন ক্লিয়ার না হওয়া পর্যন্ত নতুন আবেদন করতে পারবেন না।`, maxAmount: 0, stageText: "বকেয়া/চলমান" };
             }
 
             let maxAmount = 100;
@@ -1329,15 +1590,20 @@
                 stageText = "৩/ ২ বছর ৪৮০৳ প্যাকেজ — শুরু থেকেই সর্বোচ্চ ৩০০৳";
             } else if (tier === 4) {
                 maxAmount = 300;
-                stageText = "৪/ VIP ৭২০৳ প্যাকেজ — সর্বোচ্চ ৩০০৳ (৭ দিনের মধ্যে পরিশোধে পুনরায় নেওয়া যাবে)";
+                stageText = "৪/ VIP ৭২০৳ প্যাকেজ — সর্বোচ্চ ৩০০৳";
             } else {
                 if (settledCount === 1) { maxAmount = 200; stageText = "২য় ধাপ (সর্বোচ্চ ২০০৳)"; }
                 else if (settledCount >= 2) { maxAmount = 300; stageText = "৩য় ধাপ (সর্বোচ্চ ৩০০৳)"; }
             }
 
+            maxAmount = Math.max(10, maxAmount + customBonus);
+            if (customBonus !== 0) {
+                stageText += ` (এডমিন লিমিট সমন্বয়: ${customBonus > 0 ? '+' : ''}${customBonus}৳)`;
+            }
+
             return {
                 allowed: true,
-                reason: `✓ যোগ্য | ${stageText} | সম্পন্ন ফ্লেক্সিলোড: ${settledCount} বার`,
+                reason: `✓ যোগ্য | ${stageText} | সম্পন্ন হিসাব: ${settledCount} বার`,
                 maxAmount,
                 stageText,
                 settledCount
@@ -1347,6 +1613,7 @@
         function getLoanRuleStatus(userPhone) {
             const u = usersDB.find(x => x.phone === userPhone) || currentUser || {};
             const tier = getPackageTier(u);
+            const customBonus = Number(u.customLimitBonus) || 0;
             const base = hasBaseVehicleAndTrip(userPhone);
             const now = new Date().getTime();
             const { firstDay } = getActiveCycleStartTime(u);
@@ -1354,7 +1621,7 @@
 
             const activeLoans = loansDB.filter(l => l.phone === userPhone && l.status !== 'paid' && l.status !== 'rejected');
             if (activeLoans.length > 0) {
-                return { allowed: false, reason: "⚠️ আপনার পূর্বের লোন পরিশোধ ও এডমিন ক্লিয়ার না হওয়া পর্যন্ত নতুন লোন নিতে পারবেন না।", maxAmount: 0 };
+                return { allowed: false, reason: "⚠️ আপনার পূর্বের হিসাব পরিশোধ ও এডমিন ক্লিয়ার না হওয়া পর্যন্ত নতুন নোট রাখতে পারবেন না।", maxAmount: 0 };
             }
 
             if (!base.hasCarAndDriver || !base.hasTrip) {
@@ -1362,49 +1629,52 @@
             }
 
             if (tier === 1 && !u.loanEligibleOverride) {
-                return { allowed: false, reason: "⚠️ ১/ মাসিক প্যাকেজ (২০ টাকা)-এ সরাসরি ১০০০ টাকা লোন প্রযোজ্য নয়। আপগ্রেড করুন বা এডমিনের অনুমতি নিন।", maxAmount: 0 };
+                return { allowed: false, reason: "⚠️ ১/ মাসিক প্যাকেজ (২০ টাকা)-এ উচ্চতর নোট সুবিধা সরাসরি প্রযোজ্য নয়। আপগ্রেড করুন বা এডমিনের অনুমতি নিন।", maxAmount: 0 };
             }
+
+            let maxCap = 1000;
+            let noticeText = "✓ রিকোয়েস্ট নোটের জন্য যোগ্য।";
 
             if (tier === 2 && !u.loanEligibleOverride) {
                 const settledRechCount = rechargesDB.filter(r => r.userPhone === userPhone && (r.status === 'completed' || r.status === 'paid')).length;
                 if (settledRechCount < 10) {
-                    return { allowed: false, reason: `⚠️ ২/ এক বছরের প্যাকেজ (২৪০ টাকা)-এ ফ্লেক্সিলোড ১০ বার পরিশোধের পর লোন (৫০০৳ পর্যন্ত, ৩০৳ চার্জ) চালু হবে। এখন হয়েছে: ${settledRechCount}/১০ বার।`, maxAmount: 0 };
+                    return { allowed: false, reason: `⚠️ ২/ এক বছরের প্যাকেজ (২৪০ টাকা)-এ ১০ বার পরিশোধের পর ৫০০৳ পর্যন্ত নোট সুবিধা (৩০৳ চার্জ) চালু হবে। এখন হয়েছে: ${settledRechCount}/১০ বার।`, maxAmount: 0 };
                 }
-                return { allowed: true, reason: "✓ ২/ ২৪০৳ প্যাকেজ শর্ত পূর্ণ — সর্বোচ্চ ৫০০ টাকা লোন (৩০৳ চার্জ) নিতে পারবেন।", maxAmount: 500 };
-            }
-
-            if (tier === 3 && !u.loanEligibleOverride) {
+                maxCap = 500;
+                noticeText = "✓ ২/ ২৪০৳ প্যাকেজ শর্ত পূর্ণ — নোট রাখতে পারবেন।";
+            } else if (tier === 3 && !u.loanEligibleOverride) {
                 const settledAllCount =
                     rechargesDB.filter(r => r.userPhone === userPhone && (r.status === 'completed' || r.status === 'paid')).length +
                     billsDB.filter(b => b.userPhone === userPhone && (b.status === 'completed' || b.status === 'paid')).length +
                     loansDB.filter(l => l.phone === userPhone && l.status === 'paid').length;
 
-                if (settledAllCount < 7) {
-                    return { allowed: true, reason: `✓ ৩/ ৪৮০৳ প্যাকেজ — এখন সর্বোচ্চ ৫০০ টাকা লোন নিতে পারবেন (৭ বার পরিশোধের পর ১,০০০ টাকা লোন খুলবে; হয়েছে ${settledAllCount}/৭ বার)।`, maxAmount: 500 };
-                }
-                return { allowed: true, reason: "✓ ৩/ ৪৮০৳ প্যাকেজ — ৭ বার পূর্ণ, সর্বোচ্চ ১,০০০ টাকা লোন নিতে পারবেন।", maxAmount: 1000 };
-            }
-
-            if (tier === 4) {
-                return { allowed: true, reason: "✓ ৪/ VIP ৭২০৳ প্যাকেজ — সর্বোচ্চ ১,০০০ টাকা লোন নিতে পারবেন (৫০০৳ পর্যন্ত ১০৳ চার্জ, ১০০০৳ পর্যন্ত ১৫৳ চার্জ)।", maxAmount: 1000 };
-            }
-
-            if (daysSinceReg < 30 && !u.loanEligibleOverride) {
+                maxCap = settledAllCount < 7 ? 500 : 1000;
+                noticeText = `✓ ৩/ ৪৮০৳ প্যাকেজ — বেস সীমা ৳${maxCap}।`;
+            } else if (tier === 4) {
+                maxCap = 1000;
+                noticeText = "✓ ৪/ VIP ৭২০৳ প্যাকেজ — নোট রাখতে পারবেন।";
+            } else if (daysSinceReg < 30 && !u.loanEligibleOverride) {
                 const daysLeft = Math.ceil(30 - daysSinceReg);
-                return { allowed: false, reason: `⚠️ নতুন কাস্টমারের ১ মাস (৩০ দিন) পূর্ণ না হলে লোন পাস হবে না। বাকি ${daysLeft} দিন।`, maxAmount: 0 };
+                return { allowed: false, reason: `⚠️ নতুন কাস্টমারের ১ মাস (৩০ দিন) পূর্ণ না হলে এই নোট সুবিধা চালু হবে না। বাকি ${daysLeft} দিন।`, maxAmount: 0 };
             }
 
-            return { allowed: true, reason: "✓ লোন আবেদনের জন্য যোগ্য (৫০০৳ - ১০০০৳)।", maxAmount: 1000 };
+            const finalMax = Math.max(100, maxCap + customBonus);
+            if (customBonus !== 0) {
+                noticeText += ` (এডমিন লিমিট: ${customBonus > 0 ? '+' : ''}${customBonus}৳)`;
+            }
+
+            return { allowed: true, reason: `${noticeText} (সর্বোচ্চ ৳${finalMax})`, maxAmount: finalMax };
         }
 
         function getBillRuleStatus(userPhone) {
             const u = usersDB.find(x => x.phone === userPhone) || currentUser || {};
             const tier = getPackageTier(u);
+            const customBonus = Number(u.customLimitBonus) || 0;
             const base = hasBaseVehicleAndTrip(userPhone);
 
             const activeBills = billsDB.filter(b => b.userPhone === userPhone && b.status !== 'completed' && b.status !== 'paid' && b.status !== 'rejected');
             if (activeBills.length > 0) {
-                return { allowed: false, reason: "⚠️ আপনার পূর্বের বিদ্যুৎ বিল পরিশোধ ও এডমিন ক্লিয়ার না হওয়া পর্যন্ত নতুন আবেদন করতে পারবেন না।", maxAmount: 0 };
+                return { allowed: false, reason: "⚠️ আপনার পূর্বের বিদ্যুৎ বিল হিসাব পরিশোধ ও এডমিন ক্লিয়ার না হওয়া পর্যন্ত নতুন আবেদন করতে পারবেন না।", maxAmount: 0 };
             }
 
             if (!base.hasCarAndDriver || !base.hasTrip) {
@@ -1418,11 +1688,12 @@
             if (tier === 2 && !u.loanEligibleOverride) {
                 const settledRechCount = rechargesDB.filter(r => r.userPhone === userPhone && (r.status === 'completed' || r.status === 'paid')).length;
                 if (settledRechCount < 10) {
-                    return { allowed: false, reason: `⚠️ ২/ এক বছরের প্যাকেজ (২৪০ টাকা)-এ ১০ বার ফ্লেক্সিলোড পরিশোধের পর ১০৳ চার্জে ৫০০৳ বিদ্যুৎ বিল চালু হবে। এখন হয়েছে: ${settledRechCount}/১০ বার।`, maxAmount: 0 };
+                    return { allowed: false, reason: `⚠️ ২/ এক বছরের প্যাকেজ (২৪০ টাকা)-এ ১০ বার পরিশোধের পর ১০৳ চার্জে ৫০০৳ বিদ্যুৎ বিল নোট চালু হবে। এখন হয়েছে: ${settledRechCount}/১০ বার।`, maxAmount: 0 };
                 }
             }
 
-            return { allowed: true, reason: "✓ BPDB (Prepaid) বিদ্যুৎ বিল (১০০৳ - ৫০০৳, ১০৳ চার্জ) আবেদনের জন্য যোগ্য।", maxAmount: 500 };
+            const finalMax = Math.max(100, 500 + customBonus);
+            return { allowed: true, reason: `✓ BPDB (Prepaid) বিদ্যুৎ বিল নোট (১০০৳ - ${finalMax}৳, ১০৳ চার্জ) রাখার জন্য যোগ্য।`, maxAmount: finalMax };
         }
 
         function updateFlexiloadEligibilityUI() {
@@ -1476,7 +1747,7 @@
             inputEl.max = status.maxAmount;
             submitBtn.disabled = false;
             submitBtn.className = "w-full bg-purple-700 text-white font-bold py-2.5 rounded shadow hover:bg-purple-800";
-            labelEl.innerText = `লোনের পরিমাণ (সর্বোচ্চ ${status.maxAmount} টাকা):`;
+            labelEl.innerText = `পরিমাণ (সর্বোচ্চ ${status.maxAmount} টাকা):`;
             noticeEl.className = "bg-emerald-50 border border-emerald-300 p-2.5 rounded text-emerald-900 font-bold text-[11px]";
             noticeEl.innerHTML = status.reason;
         }
@@ -1525,14 +1796,15 @@
         }
 
         function getActiveCycleStartTime(userObj) {
+            const u = userObj || {};
             const now = new Date().getTime();
-            const firstDay = userObj.firstRegDate || userObj.regDate || now;
+            const firstDay = u.firstRegDate || u.regDate || now;
             const approvedPayments = paymentsDB
-                .filter(p => p.phone === userObj.phone && p.status === 'approved')
+                .filter(p => p.phone === u.phone && p.status === 'approved')
                 .sort((a, b) => (b.approvalTime || 0) - (a.approvalTime || 0));
 
             const latestPayTime = approvedPayments.length > 0 ? (approvedPayments[0].approvalTime || 0) : 0;
-            const cycleStart = Math.max(userObj.cycleStartDate || 0, latestPayTime, firstDay);
+            const cycleStart = Math.max(u.cycleStartDate || 0, latestPayTime, firstDay);
             return { firstDay, cycleStart };
         }
 
@@ -1557,24 +1829,6 @@
             reader.readAsDataURL(file);
         }
 
-        function playNotificationSound() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, ctx.currentTime);
-                gain.gain.setValueAtTime(0.2, ctx.currentTime);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.35);
-            } catch (e) {
-                console.log("Audio play error:", e);
-            }
-        }
-
         function setupRealtimeMessageListener() {
             db.ref('messages').on('child_added', (snapshot) => {
                 const msg = snapshot.val();
@@ -1584,7 +1838,7 @@
                     messagesDB.sort((a, b) => Number(b.id) - Number(a.id));
                 }
                 if (!currentUser || currentUser.phone === ADMIN_PHONE) {
-                    if (activeViewName === 'admin') renderAdminPanel(true);
+                    if (activeViewName === 'admin') renderAdminPanel(false);
                     return;
                 }
 
@@ -1605,7 +1859,10 @@
         function fetchAllFirebaseData(callback) {
             db.ref('/').once('value').then((snapshot) => {
                 const data = snapshot.val() || {};
-                
+
+                globalLockConfig = data.globalLock || { locked: false, message: "" };
+                applyGlobalLockOverlay();
+
                 usersDB = [];
                 if (data.users) Object.keys(data.users).forEach(k => usersDB.push(data.users[k]));
 
@@ -1658,13 +1915,13 @@
                 }
 
                 if (callback) callback();
-            }).catch(err => {
-                console.error("Firebase sync error: ", err);
+            }).catch(() => {
                 if (callback) callback();
             });
         }
 
         function showView(viewName) {
+            playPageTurnSound();
             activeViewName = viewName;
             document.getElementById('authView').classList.add('hidden');
             document.getElementById('lockedView').classList.add('hidden');
@@ -1700,7 +1957,7 @@
                     refreshLinkedStates();
                 } else if (viewName === 'admin' && currentUser && currentUser.phone === ADMIN_PHONE) {
                     document.getElementById('adminView').classList.remove('hidden');
-                    renderAdminPanel(true);
+                    renderAdminPanel(false);
                 } else if (viewName === 'party') {
                     document.getElementById('partyView').classList.remove('hidden');
                     renderPartyDirectory();
@@ -1716,17 +1973,19 @@
                     refreshLinkedStates();
                 }
             }
+            applyGlobalLockOverlay();
         }
 
         function navSwitch(target) {
             showView(target);
             fetchAllFirebaseData(() => {
-                if (target === 'admin') renderAdminPanel(true);
+                if (target === 'admin') renderAdminPanel(false);
                 else refreshLinkedStates();
             });
         }
 
         function switchAuthTab(tab) {
+            playPageTurnSound();
             if(tab === 'login') {
                 document.getElementById('loginForm').classList.remove('hidden');
                 document.getElementById('registerForm').classList.add('hidden');
@@ -1741,6 +2000,7 @@
         }
 
         function switchMainTab(type) {
+            playPageTurnSound();
             document.getElementById('subViewTrip').classList.add('hidden');
             document.getElementById('subViewLoan').classList.add('hidden');
             document.getElementById('subViewRecharge').classList.add('hidden');
@@ -1844,7 +2104,7 @@
                     localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
                     recordUserVisit(currentUser.phone);
                     alert('✓ ফিঙ্গারপ্রিন্ট যাচাই সফল!');
-                    checkSubscriptionAndRender();
+                    fetchAllFirebaseData(checkSubscriptionAndRender);
                 } else {
                     alert('সেভ করা অ্যাকাউন্টটি পাওয়া যায়নি।');
                 }
@@ -1925,11 +2185,13 @@
                 activePackage: "ফ্রি ট্রায়াল (৫ দিন)",
                 packageTier: 0,
                 extraVehicleSlots: 1,
+                bonusDays: 0,
+                customLimitBonus: 0,
                 manualActive: false,
                 loanEligibleOverride: false,
                 packageHistory: []
             };
-            
+
             usersDB.push(newUser);
             currentUser = newUser;
             localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
@@ -1953,13 +2215,13 @@
             if (phone === ADMIN_PHONE && pass === ADMIN_PASS) {
                 currentUser = { name: "এডমিন (মুকুল)", phone: ADMIN_PHONE, regDate: new Date().getTime() };
                 localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
-                showView('admin');
+                fetchAllFirebaseData(() => showView('admin'));
                 return;
             }
 
             db.ref('users/' + phone).once('value').then(snapshot => {
                 let user = snapshot.val();
-                
+
                 if (!user) {
                     alert('এই নম্বর দিয়ে কোনো রেজিস্ট্রেশন করা হয়নি! প্রথমে রেজিস্ট্রেশন করুন।');
                     switchAuthTab('register');
@@ -1978,7 +2240,7 @@
                     localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
                     recordUserVisit(phone);
                     db.ref('users/' + phone).update({ failedAttempts: 0 });
-                    checkSubscriptionAndRender();
+                    fetchAllFirebaseData(checkSubscriptionAndRender);
                 } else {
                     const newFailed = currentFailed + 1;
                     db.ref('users/' + phone).update({ failedAttempts: newFailed }).then(() => {
@@ -1991,11 +2253,23 @@
         }
 
         function checkSubscriptionAndRender() {
+            if (!currentUser) {
+                showView('auth');
+                return;
+            }
             if (currentUser.phone === ADMIN_PHONE) {
                 showView('admin');
                 return;
             }
-
+            const fresh = usersDB.find(u => u.phone === currentUser.phone);
+            if (fresh) {
+                currentUser = fresh;
+                localStorage.setItem('trip_current_user', JSON.stringify(currentUser));
+            }
+            if ((Number(currentUser.failedAttempts) || 0) >= 5) {
+                showView('lockout');
+                return;
+            }
             const expInfo = getRemainingDaysInfo(currentUser);
             if (expInfo.isExpired) showView('locked');
             else showView('dashboard');
@@ -2053,7 +2327,7 @@
             document.getElementById('payTrxId').value = '';
 
             db.ref('payments/' + paymentId).set(newPayment).then(() => {
-                alert('পেমেন্ট সাবমিট হয়েছে! এডমিন টাকা রিসিভ/অ্যাপ্রুভ করলে নতুন করে কাউন্টারের দিন শুরু হবে। বিকাশ/নগদ: ' + BKASH_NAGAD_LINE + ' | রকেট: ' + ROCKET_LINE);
+                alert('পেমেন্ট সাবমিট হয়েছে! এডমিন টাকা রিসিভ/অ্যাপ্রুভ করলে নতুন করে কাউন্টারের দিন শুরু হবে। বিকাশ/নগদ: ' + BKASH_NAGAD_LINE);
             });
         }
 
@@ -2167,7 +2441,7 @@
                 charge = (amount <= 500) ? 10 : 15;
             }
             let total = amount + charge;
-            preview.innerHTML = `লোন: ৳${amount} + সার্ভিস চার্জ: ৳${charge} = <strong>মোট প্রদেয়: ৳${total}</strong> (বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE} | হটলাইন: ${HOTLINE_NUMBER})`;
+            preview.innerHTML = `পরিমাণ: ৳${amount} + সার্ভিস চার্জ: ৳${charge} = <strong>মোট প্রদেয়: ৳${total}</strong> (বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | হটলাইন: ${HOTLINE_NUMBER})`;
         }
 
         function calculateRechargeTotal() {
@@ -2183,7 +2457,7 @@
                 charge = (amount <= 500) ? 10 : 15;
             }
             let total = amount + charge;
-            preview.innerHTML = `রিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${charge} = <strong>মোট খরচ: ৳${total}</strong> (বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE})`;
+            preview.innerHTML = `রিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${charge} = <strong>মোট খরচ: ৳${total}</strong> (বিকাশ/নগদ: ${BKASH_NAGAD_LINE})`;
         }
 
         function calculateBillTotal() {
@@ -2195,7 +2469,7 @@
             }
             const charge = 10;
             const total = amount + charge;
-            preview.innerHTML = `BPDB বিদ্যুৎ বিল: ৳${amount} + সার্ভিস চার্জ: ৳${charge} = <strong>মোট প্রদেয়: ৳${total}</strong> (বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE})`;
+            preview.innerHTML = `BPDB বিদ্যুৎ বিল: ৳${amount} + সার্ভিস চার্জ: ৳${charge} = <strong>মোট প্রদেয়: ৳${total}</strong> (বিকাশ/নগদ: ${BKASH_NAGAD_LINE})`;
         }
 
         function submitLoanApplication(e) {
@@ -2208,7 +2482,7 @@
 
             const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
             if(amount < 100 || amount > rule.maxAmount) {
-                alert(`আপনার বর্তমান প্যাকেজ/শর্ত অনুযায়ী লোন ১০০ টাকা থেকে ${rule.maxAmount} টাকার মধ্যে হতে হবে!`);
+                alert(`আপনার বর্তমান প্যাকেজ/শর্ত অনুযায়ী পরিমাণ ১০০ টাকা থেকে ${rule.maxAmount} টাকার মধ্যে হতে হবে!`);
                 return;
             }
 
@@ -2259,7 +2533,7 @@
             renderCustomerLoanStatus();
 
             db.ref('loans/' + loanId).set(loanData).then(() => {
-                alert(`লোন আবেদন জমা হয়েছে!\nপরিমাণ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট প্রদেয়: ৳${totalPayable}\nবিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}`);
+                alert(`রিকোয়েস্ট নোট জমা হয়েছে!\nপরিমাণ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট প্রদেয়: ৳${totalPayable}\nবিকাশ/নগদ: ${BKASH_NAGAD_LINE}`);
             });
         }
 
@@ -2271,7 +2545,7 @@
 
             container.innerHTML = '';
             if(myLoans.length === 0) {
-                container.innerHTML = `<p class="text-gray-400 text-[11px]">আপনার কোনো লোন আবেদন নেই।</p>`;
+                container.innerHTML = `<p class="text-gray-400 text-[11px]">আপনার কোনো রিকোয়েস্ট নোট নেই।</p>`;
                 return;
             }
 
@@ -2311,14 +2585,14 @@
 
                 let repayBtn = (l.status === 'approved') ? `
                     <button type="button" onclick="openRepayModal(${l.id})" class="mt-2 bg-green-600 text-white px-3 py-1.5 rounded font-bold text-[11px] shadow hover:bg-green-700 block w-full text-center">
-                        <i class="fa-solid fa-money-bill-wave"></i> টাকা পরিশোধ করুন (বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE})
+                        <i class="fa-solid fa-money-bill-wave"></i> টাকা পরিশোধ করুন (বিকাশ/নগদ: ${BKASH_NAGAD_LINE})
                     </button>
                 ` : '';
 
                 container.innerHTML += `
                     <div class="p-2.5 border rounded bg-gray-50 text-[11px] space-y-1">
                         <div class="flex justify-between items-center">
-                            <p class="font-bold text-purple-900 text-sm">লোন: ৳${l.amount} + সার্ভিস চার্জ: ৳${l.serviceCharge}</p>
+                            <p class="font-bold text-purple-900 text-sm">পরিমাণ: ৳${l.amount} + সার্ভিস চার্জ: ৳${l.serviceCharge}</p>
                             <div>${statusBadge}</div>
                         </div>
                         <p class="font-bold text-gray-800">মোট প্রদেয় টাকা: <span class="text-green-700">৳${l.totalPayable}</span> (${l.method})</p>
@@ -2362,7 +2636,7 @@
                 repayTrxId: trxId,
                 status: 'repay_pending'
             }).then(() => {
-                alert('লোন পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে! এডমিন যাচাই করে ওকে/পেইড করলে আপনি আবার আবেদন করতে পারবেন।');
+                alert('পরিশোধের ট্রানজেকশন নম্বর জমা হয়েছে! এডমিন যাচাই করে ওকে/পেইড করলে আপনি আবার আবেদন করতে পারবেন।');
             });
         }
 
@@ -2415,7 +2689,7 @@
 
             const amount = parseFloat(document.getElementById('rechAmount').value) || 0;
             if(amount < 10 || amount > rule.maxAmount) {
-                alert(`আপনার প্যাকেজ/ধাপ অনুযায়ী ফ্লেক্সিলোড ১০ টাকা থেকে ${rule.maxAmount} টাকার মধ্যে হতে হবে! এর বাইরে টাকা নিতে পারবেন না।`);
+                alert(`আপনার প্যাকেজ/ধাপ অনুযায়ী পরিমাণ ১০ টাকা থেকে ${rule.maxAmount} টাকার মধ্যে হতে হবে! এর বাইরে টাকা নিতে পারবেন না।`);
                 return;
             }
 
@@ -2455,7 +2729,7 @@
             renderCustomerRecharges();
 
             db.ref('recharges/' + rechId).set(rechData).then(() => {
-                alert(`ফ্লেক্সিলোড রিকোয়েস্ট পাঠানো হয়েছে!\nরিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট খরচ: ৳${totalCost}\n৭ দিনের কাউন্টডাউন শুরু হয়েছে! পরিশোধের জন্য বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}`);
+                alert(`ফ্লেক্সিলোড রিকোয়েস্ট পাঠানো হয়েছে!\nরিচার্জ: ৳${amount} + সার্ভিস চার্জ: ৳${serviceCharge} = মোট খরচ: ৳${totalCost}\n৭ দিনের কাউন্টডাউন শুরু হয়েছে! পরিশোধের জন্য বিকাশ/নগদ: ${BKASH_NAGAD_LINE}`);
             });
         }
 
@@ -2464,7 +2738,7 @@
             const container = document.getElementById('customerRechargeHistory');
             if(!container) return;
             const myReches = rechargesDB.filter(r => r.userPhone === currentUser.phone);
-            
+
             container.innerHTML = '';
             if(myReches.length === 0) {
                 container.innerHTML = `<p class="text-gray-400 text-[11px]">কোনো ফ্লেক্সিলোড হিস্ট্রি নেই।</p>`;
@@ -2522,7 +2796,7 @@
                         <div class="flex justify-between items-start gap-2">
                             <div>
                                 <p class="font-bold text-blue-900">${r.operator}: ৳${r.amount} + চার্জ ৳${r.serviceCharge} = মোট ৳${r.totalCost} (${r.phone})</p>
-                                <p class="text-gray-500">অনুরোধের সময়: ${r.time} | বিকাশ/নগদ: ${BKASH_NAGAD_LINE} | রকেট: ${ROCKET_LINE}</p>
+                                <p class="text-gray-500">অনুরোধের সময়: ${r.time} | বিকাশ/নগদ: ${BKASH_NAGAD_LINE}</p>
                                 ${counterLine}
                                 ${rechReasonHtml}
                             </div>
@@ -2583,7 +2857,7 @@
             renderCustomerBills();
 
             db.ref('bills/' + billId).set(billData).then(() => {
-                alert(`BPDB (Prepaid) বিদ্যুৎ বিল আবেদন জমা হয়েছে!\nমিটার: ${meterNo} | পরিমাণ: ৳${amount} + চার্জ: ৳${serviceCharge} = মোট ৳${totalPayable}`);
+                alert(`BPDB (Prepaid) বিদ্যুৎ বিল নোট জমা হয়েছে!\nমিটার: ${meterNo} | পরিমাণ: ৳${amount} + চার্জ: ৳${serviceCharge} = মোট ৳${totalPayable}`);
             });
         }
 
@@ -2907,6 +3181,7 @@
         }
 
         function showContactTab(cat) {
+            playPageTurnSound();
             currentContactTab = cat;
             const container = document.getElementById('contactTabContent');
             const searchBox = document.getElementById('districtSearchBox');
@@ -2983,6 +3258,7 @@
                 return;
             }
 
+            applyGlobalLockOverlay();
             const usageStatsMap = usageStatsDB || {};
             const adminContainer = document.getElementById('adminUserList');
             const recordsBox = document.getElementById('adminRecordsBox');
@@ -2990,6 +3266,8 @@
             const allAppsBox = document.getElementById('adminAllApplicationsBox');
             const completedBox = document.getElementById('adminCompletedBox');
             const masterLedgerBox = document.getElementById('adminMasterLedgerBox');
+            const paymentDocsBox = document.getElementById('adminPaymentDocsBox');
+            const paymentDocsBadge = document.getElementById('adminPaymentDocsCountBadge');
             const totalCarsBadge = document.getElementById('adminTotalCarsCount');
             const unpaidBadge = document.getElementById('adminUnpaidCount');
             const disbursedBadge = document.getElementById('adminDisbursedCount');
@@ -3019,8 +3297,45 @@
 
             if (totalCarsBadge) totalCarsBadge.innerText = usersDB.length;
             if (unpaidBadge) unpaidBadge.innerText = unpaidCount;
-            if (disbursedBadge) disbursedBadge.innerText = `${disbursedLoans.length + completedReches.length + completedBills.length} (লোন: ${disbursedLoans.length}, রিচার্জ: ${completedReches.length}, বিল: ${completedBills.length})`;
-            if (rejectedBadge) rejectedBadge.innerText = `${rejectedLoans.length + rejectedReches.length + rejectedBills.length} (লোন: ${rejectedLoans.length}, রিচার্জ: ${rejectedReches.length}, বিল: ${rejectedBills.length})`;
+            if (disbursedBadge) disbursedBadge.innerText = `${disbursedLoans.length + completedReches.length + completedBills.length}`;
+            if (rejectedBadge) rejectedBadge.innerText = `${rejectedLoans.length + rejectedReches.length + rejectedBills.length}`;
+
+            if (paymentDocsBadge) paymentDocsBadge.innerText = `${paymentsDB.length}টি`;
+            if (paymentDocsBox) {
+                if (paymentsDB.length === 0) {
+                    paymentDocsBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো পেমেন্ট ডকুমেন্ট/রিকোয়েস্ট জমা হয়নি।</p>`;
+                } else {
+                    paymentDocsBox.innerHTML = paymentsDB.map(p => {
+                        let pBadge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-bold">পেন্ডিং</span>`;
+                        if (p.status === 'approved') pBadge = `<span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold">অ্যাপ্রুভড</span>`;
+                        if (p.status === 'rejected') pBadge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+
+                        return `
+                            <div class="bg-white p-2 rounded border border-amber-200 space-y-1 text-[11px]">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <p class="font-bold text-gray-900">${p.name || 'কাস্টমার'} (${p.phone})</p>
+                                        <p class="text-purple-900 font-bold">প্যাকেজ: ${p.packageName || 'মাসিক প্যাকেজ - ২০ টাকা'}</p>
+                                        <p class="text-gray-800">সেন্ডার নম্বর: <strong>${p.senderNo || 'নেই'}</strong> | TrxID: <strong class="text-red-700">${p.trxId || 'নেই'}</strong></p>
+                                        <p class="text-[10px] text-gray-500">সময়: ${p.time || ''}</p>
+                                        ${p.status === 'rejected' && p.rejectReason ? `<p class="text-[10px] text-red-700 font-bold">কারণ: ${p.rejectReason}</p>` : ''}
+                                    </div>
+                                    <div class="text-right space-y-1 shrink-0">
+                                        <div>${pBadge}</div>
+                                        <div class="flex gap-1 justify-end flex-wrap">
+                                            ${p.status === 'pending' ? `
+                                                <button type="button" onclick="approvePayment('${p.phone}', ${p.id})" class="bg-green-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">অ্যাপ্রুভ</button>
+                                                <button type="button" onclick="rejectPayment('${p.phone}', ${p.id})" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</button>
+                                            ` : ''}
+                                            <button type="button" onclick="deletePaymentDoc(${p.id})" class="bg-gray-800 text-white px-2 py-0.5 rounded text-[10px] font-bold">ডিলিট</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
 
             if (masterLedgerBox) {
                 if (usersDB.length === 0) {
@@ -3057,32 +3372,23 @@
                             ? `<span class="text-green-700 font-extrabold">${expInfo.remDays} দিন বাকি</span>`
                             : `<span class="text-red-700 font-extrabold">${u.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</span>`;
 
-                        const latestDocObj = [...uLoans, ...uReches, ...uBills].find(d => d.facePhoto || d.nidFrontDoc || d.nidDoc || d.licenseFrontDoc || d.licenseDoc) || {};
-
                         return `
-                            <div class="bg-white p-2.5 rounded border border-emerald-200 space-y-1.5 text-[11px]">
+                            <div class="bg-white p-2 rounded border border-emerald-200 space-y-1 text-[11px]">
                                 <div class="flex justify-between items-start">
                                     <div>
-                                        <p class="font-bold text-emerald-950 text-xs">${u.name} (${u.phone})</p>
-                                        <p class="text-[10px] text-purple-800 font-bold">প্যানেল/প্যাকেজ: ${pkgInfo.pkgName} | মেয়াদ: ${daysRemainingText}</p>
-                                        <p class="text-[10px] text-gray-500">হিসাব শুরুর তারিখ: ${sinceDateStr}</p>
+                                        <p class="font-bold text-emerald-950 text-xs">${u.name} (${u.phone}) | পিন: <span class="text-purple-800">${u.pass || 'নেই'}</span></p>
+                                        <p class="text-[10px] text-purple-800 font-bold">প্যাকেজ: ${pkgInfo.pkgName} | মেয়াদ: ${daysRemainingText}</p>
+                                        <p class="text-[10px] text-gray-500">শুরু: ${sinceDateStr} | লিমিট সমন্বয়: ${Number(u.customLimitBonus) || 0}৳</p>
                                     </div>
                                     <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded text-[10px] font-bold">মোট: ৳${grandTotal}</span>
                                 </div>
                                 <div class="grid grid-cols-2 gap-1 text-[10px] bg-gray-50 p-1.5 rounded border">
-                                    <p>মোট লেনদেন: <strong>${txCount} বার</strong></p>
-                                    <p>মোট নেওয়া টাকা: <strong>৳${totalTakenAmt}</strong></p>
-                                    <p>সার্ভিস চার্জ: <strong>৳${totalServiceCharge}</strong></p>
-                                    <p>প্যাকেজ/অ্যাপ চার্জ: <strong>৳${pkgFeePaid}</strong></p>
-                                    <p>আজ ঢুকেছে: <strong>${todayVisits} বার</strong> (মোট ${uStats.totalVisits || 0} বার)</p>
-                                    <p>এ মাসে ব্যবহার: <strong>${monthActiveDays} দিন</strong></p>
-                                </div>
-                                <div class="flex gap-2 flex-wrap items-center">
-                                    ${latestDocObj.facePhoto ? `<img src="${latestDocObj.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${u.name}', 'face_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="ফেস">` : ''}
-                                    ${(latestDocObj.nidFrontDoc || latestDocObj.nidDoc) ? `<img src="${latestDocObj.nidFrontDoc || latestDocObj.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${u.name}', 'nid1_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="NID ১ম পাঠ">` : ''}
-                                    ${latestDocObj.nidBackDoc ? `<img src="${latestDocObj.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${u.name}', 'nid2_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="NID ২য় পাঠ">` : ''}
-                                    ${(latestDocObj.licenseFrontDoc || latestDocObj.licenseDoc) ? `<img src="${latestDocObj.licenseFrontDoc || latestDocObj.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${u.name}', 'lic1_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="লাইসেন্স ১ম পাঠ">` : ''}
-                                    ${latestDocObj.licenseBackDoc ? `<img src="${latestDocObj.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${u.name}', 'lic2_${u.phone}.jpg')" class="w-10 h-10 object-cover rounded border cursor-pointer" title="লাইসেন্স ২য় পাঠ">` : ''}
+                                    <p>লেনদেন: <strong>${txCount} বার</strong></p>
+                                    <p>হিসাব টাকা: <strong>৳${totalTakenAmt}</strong></p>
+                                    <p>চার্জ: <strong>৳${totalServiceCharge}</strong></p>
+                                    <p>প্যাকেজ ফি: <strong>৳${pkgFeePaid}</strong></p>
+                                    <p>আজ: <strong>${todayVisits} বার</strong> (মোট ${uStats.totalVisits || 0})</p>
+                                    <p>এ মাস: <strong>${monthActiveDays} দিন</strong></p>
                                 </div>
                             </div>
                         `;
@@ -3095,7 +3401,7 @@
                     messagedBox.innerHTML = `<p class="text-[11px] text-gray-500">কোনো মেসেজ পাঠানো হয়নি।</p>`;
                 } else {
                     messagedBox.innerHTML = messagesDB.map(m => `
-                        <div class="bg-white p-2 rounded border border-blue-100 text-[11px]">
+                        <div class="bg-white p-1.5 rounded border border-blue-100 text-[11px]">
                             <div class="flex justify-between items-center font-bold text-blue-900">
                                 <span>${m.targetMode === 'all' ? 'সব কাস্টমার (ALL)' : `${m.targetName || 'কাস্টমার'} (${m.targetPhone})`}</span>
                                 <span class="text-[10px] text-gray-400 font-normal">${m.time}</span>
@@ -3111,7 +3417,7 @@
                     kind: 'loan',
                     id: l.id,
                     applicant: `${l.name} (${l.phone})`,
-                    summary: `লোন: ৳${l.amount} + চার্জ ৳${l.serviceCharge} = মোট ৳${l.totalPayable} (${l.method})`,
+                    summary: `নোট পরিমাণ: ৳${l.amount} + চার্জ ৳${l.serviceCharge} = মোট ৳${l.totalPayable} (${l.method})`,
                     meta: `পরিবার: ${l.familyName} (${l.familyPhone})${l.familyRelation ? ` [${l.familyRelation}]` : ''} | সময়: ${l.time}`,
                     repayTrxId: l.repayTrxId,
                     repayMethod: l.repayMethod,
@@ -3197,6 +3503,7 @@
                                 actions = `<button type="button" onclick="clearLoan(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
                             } else if (app.status === 'rejected') {
                                 badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+                                actions = `<button type="button" onclick="deleteRejectedRecord('loan', ${app.id})" class="bg-gray-800 text-white px-2 py-1 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i> ডিলিট</button>`;
                             }
                         } else if (app.kind === 'recharge') {
                             if (app.status === 'pending_recharge') {
@@ -3211,6 +3518,7 @@
                                 actions = `<button type="button" onclick="clearRechargePaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
                             } else if (app.status === 'rejected') {
                                 badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+                                actions = `<button type="button" onclick="deleteRejectedRecord('recharge', ${app.id})" class="bg-gray-800 text-white px-2 py-1 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i> ডিলিট</button>`;
                             }
                         } else if (app.kind === 'bill') {
                             if (app.status === 'pending_bill') {
@@ -3225,6 +3533,7 @@
                                 actions = `<button type="button" onclick="clearBillPaid(${app.id})" class="bg-green-600 text-white px-2 py-1 rounded text-[10px] font-bold">পেইড (Paid)</button>`;
                             } else if (app.status === 'rejected') {
                                 badge = `<span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-[10px] font-bold">বাতিল</span>`;
+                                actions = `<button type="button" onclick="deleteRejectedRecord('bill', ${app.id})" class="bg-gray-800 text-white px-2 py-1 rounded text-[10px] font-bold"><i class="fa-solid fa-trash"></i> ডিলিট</button>`;
                             }
                         }
 
@@ -3234,15 +3543,15 @@
 
                         const docThumbs = `
                             <div class="flex gap-2 flex-wrap pt-1 items-center">
-                                ${app.facePhoto ? `<div class="text-center"><img src="${app.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${app.applicant}', 'face_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-purple-300 cursor-pointer" alt="Face"><span class="text-[9px] text-purple-800 font-bold block">ফেস</span></div>` : ''}
-                                ${app.nidDoc ? `<div class="text-center"><img src="${app.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${app.applicant}', 'nid1_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID1"><span class="text-[9px] text-blue-800 font-bold block">NID ১ম</span></div>` : ''}
-                                ${app.nidBackDoc ? `<div class="text-center"><img src="${app.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${app.applicant}', 'nid2_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID2"><span class="text-[9px] text-blue-800 font-bold block">NID ২য়</span></div>` : ''}
-                                ${app.licenseDoc ? `<div class="text-center"><img src="${app.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${app.applicant}', 'lic1_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic1"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ১ম</span></div>` : ''}
-                                ${app.licenseBackDoc ? `<div class="text-center"><img src="${app.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${app.applicant}', 'lic2_${app.id}.jpg')" class="w-12 h-12 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic2"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ২য়</span></div>` : ''}
+                                ${app.facePhoto ? `<div class="text-center"><img src="${app.facePhoto}" onclick="openDocPreviewModal(this.src, 'ফেস ছবি - ${app.applicant}', 'face_${app.id}.jpg')" class="w-11 h-11 object-cover rounded border-2 border-purple-300 cursor-pointer" alt="Face"><span class="text-[9px] text-purple-800 font-bold block">ফেস</span></div>` : ''}
+                                ${app.nidDoc ? `<div class="text-center"><img src="${app.nidDoc}" onclick="openDocPreviewModal(this.src, 'NID ১ম পাঠ - ${app.applicant}', 'nid1_${app.id}.jpg')" class="w-11 h-11 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID1"><span class="text-[9px] text-blue-800 font-bold block">NID ১ম</span></div>` : ''}
+                                ${app.nidBackDoc ? `<div class="text-center"><img src="${app.nidBackDoc}" onclick="openDocPreviewModal(this.src, 'NID ২য় পাঠ - ${app.applicant}', 'nid2_${app.id}.jpg')" class="w-11 h-11 object-cover rounded border-2 border-blue-300 cursor-pointer" alt="NID2"><span class="text-[9px] text-blue-800 font-bold block">NID ২য়</span></div>` : ''}
+                                ${app.licenseDoc ? `<div class="text-center"><img src="${app.licenseDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ১ম পাঠ - ${app.applicant}', 'lic1_${app.id}.jpg')" class="w-11 h-11 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic1"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ১ম</span></div>` : ''}
+                                ${app.licenseBackDoc ? `<div class="text-center"><img src="${app.licenseBackDoc}" onclick="openDocPreviewModal(this.src, 'লাইসেন্স ২য় পাঠ - ${app.applicant}', 'lic2_${app.id}.jpg')" class="w-11 h-11 object-cover rounded border-2 border-amber-300 cursor-pointer" alt="Lic2"><span class="text-[9px] text-amber-800 font-bold block">লাইসেন্স ২য়</span></div>` : ''}
                             </div>
                         `;
 
-                        const kindIcon = app.kind === 'loan' ? '💳 লোন' : (app.kind === 'recharge' ? '📱 ফ্লেক্সিলোড' : '⚡ পে বিল');
+                        const kindIcon = app.kind === 'loan' ? '📝 নোট' : (app.kind === 'recharge' ? '📱 ফ্লেক্সিলোড' : '⚡ পে বিল');
 
                         return `
                             <div class="bg-white p-2 rounded border border-purple-100 space-y-1">
@@ -3275,13 +3584,15 @@
                         <div class="bg-white p-2 rounded border border-green-200 space-y-1">
                             <div class="flex justify-between items-start gap-2">
                                 <div>
-                                    <p class="font-bold text-green-900">${item.kind === 'loan' ? '💳 লোন পেইড' : (item.kind === 'recharge' ? '📱 ফ্লেক্সিলোড পেইড' : '⚡ পে বিল পেইড')} — ${item.applicant}</p>
+                                    <p class="font-bold text-green-900">${item.kind === 'loan' ? '📝 নোট পেইড' : (item.kind === 'recharge' ? '📱 ফ্লেক্সিলোড পেইড' : '⚡ পে বিল পেইড')} — ${item.applicant}</p>
                                     <p class="text-gray-800 font-semibold">${item.summary}</p>
                                     <p class="text-[10px] text-gray-500">${item.meta}</p>
-                                    ${item.repayTrxId ? `<p class="text-[10px] text-blue-800 font-bold">TrxID: ${item.repayTrxId} (${item.repayMethod || ''})</p>` : ''}
-                                    <p class="text-[10px] text-green-700 font-bold">✓ পেইড/ক্লিয়ার সময়: ${item.paidTime || item.completedTime || 'সম্পন্ন'}</p>
+                                    ${item.repayTrxId ? `<p class="text-[10px] text-green-800 font-bold">TrxID: ${item.repayTrxId} (${item.repayMethod || ''})</p>` : ''}
                                 </div>
-                                <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold shrink-0">পেইড (Paid)</span>
+                                <div class="text-right shrink-0 space-y-1">
+                                    <span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-[10px] font-bold block">কমপ্লিট</span>
+                                    <button type="button" onclick="deleteCompletedRecord('${item.kind}', ${item.id})" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">ডিলিট</button>
+                                </div>
                             </div>
                         </div>
                     `).join('');
@@ -3289,335 +3600,519 @@
             }
 
             if (recordsBox) {
-                recordsBox.innerHTML = `
-                    <div class="bg-gray-50 border rounded p-2.5 space-y-1.5">
-                        <p class="font-bold text-gray-800">📁 ডকুমেন্ট ও হিসাব রেকর্ড:</p>
-                        <p class="text-[11px] text-green-700 font-semibold">• টাকা দেওয়া লোন (${disbursedLoans.length}), রিচার্জ (${completedReches.length}) ও বিল (${completedBills.length})</p>
-                        <p class="text-[11px] text-red-700 font-semibold">• রিজেক্টেড রেকর্ড (${rejectedLoans.length + rejectedReches.length + rejectedBills.length} জন)</p>
-                        <p class="text-[11px] text-amber-800 font-semibold">• মেয়াদোত্তীর্ণ লোন (${overdueLoans.length} জন): ${overdueLoans.map(x => `${x.name}(${x.phone})`).join(', ') || 'নেই'}</p>
-                        <p class="text-[11px] text-blue-800 font-semibold">• পেমেন্ট ডকুমেন্ট (${paymentsDB.length}টি): ${paymentsDB.slice(0, 5).map(p => `${p.name} - ${p.packageName || '২০৳'} - TrxID: ${p.trxId} (${p.status})`).join(' | ') || 'নেই'}</p>
-                    </div>
-                `;
+                if (overdueLoans.length > 0) {
+                    recordsBox.innerHTML = `<div class="bg-red-50 border border-red-300 p-2 rounded space-y-1"><p class="font-bold text-red-700 text-[11px]">⚠️ ৭ দিন অতিক্রান্ত বকেয়া হিসাব (${overdueLoans.length}টি):</p>${overdueLoans.map(l => `<p class="text-[10px] text-red-900">• ${l.name} (${l.phone}) — ৳${l.totalPayable}</p>`).join('')}</div>`;
+                } else {
+                    recordsBox.innerHTML = '';
+                }
             }
 
-            const filteredUsers = usersDB.filter(u => {
-                const vInfo = vehiclesDB[u.phone] || JSON.parse(localStorage.getItem(`veh_info_${u.phone}`) || '{}');
-                const carStr = `${vInfo.carNo || ''} ${vInfo.serial || ''} ${vInfo.owner || ''}`.toLowerCase();
-                return u.phone.includes(searchQuery) || (u.name && u.name.toLowerCase().includes(searchQuery)) || carStr.includes(searchQuery);
-            });
+            if (usersDB.length === 0) {
+                adminContainer.innerHTML = `<p class="text-gray-500 text-center py-4 text-xs">কোনো কাস্টমার পাওয়া যায়নি।</p>`;
+                return;
+            }
 
-            let adminHtml = '';
+            const filteredUsers = searchQuery
+                ? usersDB.filter(u => {
+                    const v = vehiclesDB[u.phone] || {};
+                    return (u.name || '').toLowerCase().includes(searchQuery) ||
+                           (u.phone || '').toLowerCase().includes(searchQuery) ||
+                           (v.carNo || '').toLowerCase().includes(searchQuery) ||
+                           (v.serial || '').toLowerCase().includes(searchQuery);
+                })
+                : usersDB;
+
+            if (filteredUsers.length === 0) {
+                adminContainer.innerHTML = `<p class="text-gray-500 text-center py-4 text-xs">সার্চ অনুযায়ী কোনো কাস্টমার পাওয়া যায়নি।</p>`;
+                return;
+            }
+
             filteredUsers.forEach(user => {
-                const userTrips = tripsDB.filter(t => t.userPhone === user.phone);
-                const vehInfo = vehiclesDB[user.phone] || JSON.parse(localStorage.getItem(`veh_info_${user.phone}`)) || { carNo: "নেই", serial: "নেই", driver: "তথ্য নেই", owner: "তথ্য নেই", extraCars: [] };
-                const pkgInfo = getUserPackageInfo(user.phone);
                 const expInfo = getRemainingDaysInfo(user);
+                const isExpired = expInfo.isExpired;
+                const pkgInfo = getUserPackageInfo(user.phone);
+                const vInfo = vehiclesDB[user.phone] || {};
+                const prevPkgName = user.previousPackage || "";
 
-                const pendingPay = paymentsDB.find(p => p.phone === user.phone && p.status === 'pending');
-                const isLockedOut = (Number(user.failedAttempts) || 0) >= 5;
-                const extraCarCount = Array.isArray(vehInfo.extraCars) ? vehInfo.extraCars.length : 0;
-                const pkgHistory = Array.isArray(user.packageHistory) ? user.packageHistory : [];
-                const prevPkg = pkgHistory.length > 0 ? pkgHistory[pkgHistory.length - 1] : null;
+                const statusBadge = isExpired
+                    ? `<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded font-bold text-[10px]">মেয়াদোত্তীর্ণ (${expInfo.remDays} দিন)</span>`
+                    : `<span class="bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold text-[10px]">সক্রিয় (${expInfo.remDays} দিন বাকি)</span>`;
 
-                let totalTripRent = 0;
-                userTrips.forEach(t => totalTripRent += t.rent);
-
-                const remDaysBadge = expInfo.remDays > 0
-                    ? `<strong class="text-green-700">${expInfo.remDays} দিন বাকি</strong>`
-                    : `<strong class="text-red-600">${user.manualActive ? 'মেয়াদ শেষ (এডমিন চালু)' : 'মেয়াদ শেষ (০ দিন)'}</strong>`;
-
-                const revertBtnHtml = prevPkg
-                    ? `<button type="button" onclick="revertUserPackage('${user.phone}')" class="bg-red-600 text-white px-2 py-0.5 rounded text-[10px] font-bold shadow" title="আগের প্যাকেজ: ${prevPkg.activePackage || 'ট্রায়াল'}">↩ আগের প্যাকেজে ফেরান (${prevPkg.activePackage || 'ট্রায়াল'})</button>`
-                    : `<button type="button" disabled class="bg-gray-300 text-gray-600 px-2 py-0.5 rounded text-[10px] font-bold cursor-not-allowed">↩ আগের প্যাকেজ নেই</button>`;
-
-                adminHtml += `
-                    <div class="bg-white border rounded p-3 shadow-sm text-xs space-y-2">
-                        <div class="flex justify-between items-start border-b pb-2 gap-2">
+                const userPayments = paymentsDB.filter(p => p.phone === user.phone && p.status === 'pending');
+                let payHtml = '';
+                userPayments.forEach(p => {
+                    payHtml += `
+                        <div class="bg-amber-50 p-2 rounded border border-amber-300 text-[10px] mt-1.5 flex justify-between items-center gap-2">
                             <div>
-                                <strong class="text-purple-900 text-sm font-bold">${user.name}</strong> (${user.phone})
-                                <p class="text-[11px] text-purple-900 font-bold">প্যানেল/প্যাকেজ: <span class="bg-purple-100 px-1.5 py-0.5 rounded">${pkgInfo.pkgName}</span> | মেয়াদ: ${remDaysBadge}</p>
-                                <p class="text-[11px] text-gray-700">গাড়ি সীমা: <strong>${pkgInfo.maxVehicles}টি</strong> (অতিরিক্ত যুক্ত: ${extraCarCount}টি)</p>
-                                <p class="text-[11px] text-blue-800 font-bold">পাসওয়ার্ড (পিন): ${user.pass || 'নেই'}</p>
-                                <p class="text-[11px] text-gray-700 mt-0.5">গাড়ির নম্বর: <strong>${vehInfo.carNo}</strong> | সিরিয়াল: <strong>${vehInfo.serial}</strong></p>
-                                <p class="text-[11px] text-gray-700">মালিক: <strong>${vehInfo.owner}</strong> | ড্রাইভার: <strong>${vehInfo.driver}</strong></p>
-                                
-                                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[10px] font-bold">প্যাকেজ সেট করুন:</span>
-                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '১/ মাসিক প্যাকেজ - ২০ টাকা', 1, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">১/ ২০৳ (৩০ দিন)</button>
-                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '২/ এক বছরের প্যাকেজ - ২৪০ টাকা', 2, 1)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">২/ ২৪০৳ (৩৬৫ দিন)</button>
-                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা', 3, 3)" class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded text-[10px] font-bold">৩/ ৪৮০৳ (৭৩০ দিন, ৩ গাড়ি)</button>
-                                    <button type="button" onclick="adminAssignPackage('${user.phone}', '৪/ তিন বছরের প্যাকেজ VIP - ৭২০ টাকা (৫ বছর মেয়াদ)', 4, 10)" class="bg-amber-200 text-amber-950 px-1.5 py-0.5 rounded text-[10px] font-bold">৪/ VIP ৭২০৳ (১৮২৫ দিন, ১০ গাড়ি)</button>
-                                    ${revertBtnHtml}
-                                </div>
+                                <p class="font-bold text-amber-900">প্যাকেজ রিকোয়েস্ট: ${p.packageName || 'মাসিক - ২০ টাকা'}</p>
+                                <p>সেন্ডার: <strong>${p.senderNo}</strong> | TrxID: <strong class="text-red-700">${p.trxId}</strong></p>
+                            </div>
+                            <div class="flex gap-1 shrink-0">
+                                <button type="button" onclick="approvePayment('${user.phone}', ${p.id})" class="bg-green-600 text-white px-2 py-1 rounded font-bold">অ্যাপ্রুভ</button>
+                                <button type="button" onclick="rejectPayment('${user.phone}', ${p.id})" class="bg-red-600 text-white px-2 py-1 rounded font-bold">বাতিল</button>
+                            </div>
+                        </div>
+                    `;
+                });
 
-                                <div class="mt-1 flex items-center space-x-2">
-                                    <span class="text-[10px] font-bold">অ্যাকাউন্ট অন/অফ:</span>
-                                    <button type="button" onclick="toggleManualActive('${user.phone}', ${!user.manualActive})" class="px-2 py-0.5 rounded text-[10px] font-bold ${user.manualActive ? 'bg-green-600 text-white' : 'bg-gray-400 text-white'}">
-                                        ${user.manualActive ? 'ON (চালু)' : 'OFF (বন্ধ)'}
-                                    </button>
-                                </div>
+                const safePhoneId = String(user.phone).replace(/[^a-zA-Z0-9_-]/g, '_');
 
-                                <div class="mt-1 flex items-center space-x-2">
-                                    <span class="text-[10px] font-bold">লোন/বিল শর্ত ছাড়:</span>
-                                    <button type="button" onclick="toggleLoanOneMonthRule('${user.phone}', ${!user.loanEligibleOverride})" class="px-2 py-0.5 rounded text-[10px] font-bold ${user.loanEligibleOverride ? 'bg-amber-600 text-white' : 'bg-blue-700 text-white'}">
-                                        ${user.loanEligibleOverride ? 'OFF (ছাড় চালু)' : 'ON (প্যাকেজ শর্ত সক্রিয়)'}
-                                    </button>
-                                </div>
-
-                                ${isLockedOut ? `<p class="text-[11px] text-red-600 font-bold mt-1">⚠️ লক! <button type="button" onclick="adminResetUser('${user.phone}')" class="bg-amber-600 text-white px-1.5 py-0.5 rounded ml-1">আনলক</button></p>` : ''}
-                                ${pendingPay ? `<p class="text-[11px] text-amber-600 font-bold mt-1">পেমেন্ট (${pendingPay.packageName || '২০৳'}): (${pendingPay.senderNo}), TrxID: (${pendingPay.trxId}) <button type="button" onclick="approvePayment(${pendingPay.id})" class="bg-green-600 text-white px-1.5 py-0.5 rounded ml-1">অ্যাপ্রুভ</button></p>` : ''}
+                adminContainer.innerHTML += `
+                    <div class="bg-white border p-3 rounded-lg text-xs shadow-sm space-y-2">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <p class="font-bold text-purple-950 text-sm">${user.name} (${user.phone})</p>
+                                <p class="text-[11px] text-indigo-900 font-bold">🔑 পাসওয়ার্ড (পিন): <span class="bg-indigo-100 px-1.5 py-0.5 rounded text-purple-950">${user.pass || 'নেই'}</span> | ভুল চেষ্টা: ${Number(user.failedAttempts) || 0}/5</p>
+                                <p class="text-[11px] text-gray-700">গাড়ি: <strong>${vInfo.carNo || 'নেই'}</strong> | সিরিয়াল: <strong>${vInfo.serial || 'নেই'}</strong></p>
+                                <p class="text-[11px] text-purple-800 font-bold">প্যাকেজ: ${pkgInfo.pkgName} (গাড়ি সীমা: ${pkgInfo.maxVehicles}টি, বোনাস দিন: ${expInfo.bonusDays}, লিমিট সমন্বয়: ${Number(user.customLimitBonus) || 0}৳)</p>
                             </div>
                             <div class="text-right space-y-1 shrink-0">
-                                <span class="bg-purple-100 text-purple-900 text-[11px] font-bold px-2 py-1 rounded block">ট্রিপ: ${userTrips.length} টি | আয়: ৳${totalTripRent}</span>
-                                <button type="button" onclick="adminChangePassword('${user.phone}')" class="bg-blue-600 text-white px-2 py-1 rounded text-[10px] font-bold block w-full"><i class="fa-solid fa-key"></i> পাসওয়ার্ড বদল</button>
-                                <button type="button" onclick="adminDeleteUser('${user.phone}')" class="bg-red-600 text-white px-2 py-1 rounded text-[10px] font-bold block w-full"><i class="fa-solid fa-trash"></i> ডিলিট</button>
+                                ${statusBadge}
+                                <button type="button" onclick="deleteCustomerAccount('${user.phone}')" class="block ml-auto bg-red-700 text-white px-2 py-0.5 rounded text-[10px] font-bold hover:bg-red-800">
+                                    <i class="fa-solid fa-trash"></i> ডিলিট
+                                </button>
                             </div>
+                        </div>
+
+                        ${payHtml}
+
+                        <!-- Change Password / PIN -->
+                        <div class="flex items-center gap-1.5 bg-indigo-50 p-1.5 rounded border border-indigo-200">
+                            <span class="text-[10px] font-bold text-indigo-950 shrink-0">নতুন পিন:</span>
+                            <input type="text" id="newPass_${safePhoneId}" maxlength="4" value="${user.pass || ''}" placeholder="৪ সংখ্যা" class="flex-1 p-1 border rounded bg-white text-[11px]">
+                            <button type="button" onclick="changeCustomerPass('${user.phone}', '${safePhoneId}')" class="bg-indigo-700 text-white px-2.5 py-1 rounded text-[10px] font-bold shrink-0">পিন বদল</button>
+                        </div>
+
+                        <!-- Package Selector & Revert -->
+                        <div class="flex items-center gap-1.5 bg-purple-50 p-1.5 rounded border border-purple-200 flex-wrap">
+                            <select id="pkgSelect_${safePhoneId}" class="flex-1 min-w-[140px] p-1 border rounded bg-white text-[10px]">
+                                <option value="ফ্রি ট্রায়াল (৫ দিন)|0" ${pkgInfo.tier === 0 ? 'selected' : ''}>ফ্রি ট্রায়াল (৫ দিন)</option>
+                                <option value="মাসিক প্যাকেজ - ২০ টাকা|1" ${pkgInfo.tier === 1 ? 'selected' : ''}>১/ মাসিক প্যাকেজ - ২০ টাকা</option>
+                                <option value="১ বছরের প্যাকেজ - ২৪০ টাকা|2" ${pkgInfo.tier === 2 ? 'selected' : ''}>২/ এক বছরের প্যাকেজ - ২৪০ টাকা</option>
+                                <option value="২ বছরের প্যাকেজ - ৪৮০ টাকা|3" ${pkgInfo.tier === 3 ? 'selected' : ''}>৩/ দুই বছরের প্যাকেজ - ৪৮০ টাকা</option>
+                                <option value="৩ বছরের প্যাকেজ VIP - ৭২০ টাকা (৫ বছর মেয়াদ)|4" ${pkgInfo.tier === 4 ? 'selected' : ''}>৪/ VIP প্যাকেজ - ৭২০ টাকা (৫ বছর)</option>
+                            </select>
+                            <button type="button" onclick="adminAssignPackage('${user.phone}', '${safePhoneId}')" class="bg-purple-700 text-white px-2.5 py-1 rounded text-[10px] font-bold">প্যাকেজ সেট</button>
+                            ${prevPkgName ? `<button type="button" onclick="revertCustomerPackage('${user.phone}')" class="bg-amber-600 text-white px-2 py-1 rounded text-[10px] font-bold" title="আগের প্যাকেজ: ${prevPkgName}">প্যাকেজ রিভার্ট</button>` : ''}
+                        </div>
+
+                        <!-- Bonus Days & Limit Adjustment -->
+                        <div class="grid grid-cols-2 gap-1.5 bg-gray-50 p-1.5 rounded border">
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="bonusDays_${safePhoneId}" placeholder="+/- দিন" class="w-16 p-1 border rounded bg-white text-[10px]">
+                                <button type="button" onclick="adjustCustomerBonusDays('${user.phone}', '${safePhoneId}')" class="bg-blue-700 text-white px-2 py-1 rounded text-[10px] font-bold">দিন সেট</button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="limitAdj_${safePhoneId}" placeholder="+/- ৳ লিমিট" class="w-16 p-1 border rounded bg-white text-[10px]">
+                                <button type="button" onclick="adjustCustomerLimit('${user.phone}', '${safePhoneId}')" class="bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-bold">লিমিট সেট</button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-1.5 flex-wrap pt-1">
+                            <button type="button" onclick="toggleLock('${user.phone}')" class="${isExpired ? 'bg-green-600' : 'bg-red-600'} text-white px-2.5 py-1 rounded text-[10px] font-bold">
+                                ${isExpired ? 'আনলক / চালু করুন' : 'লক / মেয়াদ শেষ করুন'}
+                            </button>
+                            <button type="button" onclick="resetFailedPin('${user.phone}')" class="bg-amber-600 text-white px-2.5 py-1 rounded text-[10px] font-bold">পিন লক খুলুন</button>
+                            <button type="button" onclick="toggleLoanOverride('${user.phone}')" class="bg-teal-700 text-white px-2.5 py-1 rounded text-[10px] font-bold">
+                                ${user.loanEligibleOverride ? 'নোট অনুমতি বন্ধ' : 'নোট অনুমতি দিন'}
+                            </button>
                         </div>
                     </div>
                 `;
             });
-
-            adminContainer.innerHTML = adminHtml;
         }
 
-        function adminAssignPackage(phone, pkgName, tier, slots) {
-            const targetUser = usersDB.find(u => u.phone === phone) || {};
-            const nowTime = new Date().getTime();
-            const existingHistory = Array.isArray(targetUser.packageHistory) ? [...targetUser.packageHistory] : [];
+        function changeCustomerPass(phone, safeId) {
+            const input = document.getElementById('newPass_' + safeId);
+            const newPass = (input ? input.value : '').trim();
+            if (!newPass || newPass.length !== 4) {
+                alert('৪ সংখ্যার পিন লিখুন!');
+                return;
+            }
+            const u = usersDB.find(x => x.phone === phone);
+            if (u) {
+                u.pass = newPass;
+                u.failedAttempts = 0;
+            }
+            renderAdminPanel(false);
+            db.ref('users/' + phone).update({ pass: newPass, failedAttempts: 0 }).then(() => {
+                alert(`✓ ${phone} নম্বরের নতুন পিন (${newPass}) সেভ হয়েছে!`);
+            });
+        }
 
-            const snapshot = {
-                activePackage: targetUser.activePackage || "ফ্রি ট্রায়াল (৫ দিন)",
-                packageTier: getPackageTier(targetUser),
-                extraVehicleSlots: Number(targetUser.extraVehicleSlots) || 1,
-                packageStartDate: targetUser.packageStartDate || targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || nowTime,
-                cycleStartDate: targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || nowTime,
-                manualActive: !!targetUser.manualActive,
-                savedAt: new Date().toLocaleString()
-            };
+        function deleteCustomerAccount(phone) {
+            if (!phone || phone === ADMIN_PHONE) return;
+            const u = usersDB.find(x => x.phone === phone);
+            const label = u ? `${u.name} (${phone})` : phone;
+            if (!confirm(`আপনি কি নিশ্চিতভাবে কাস্টমার ${label}-এর অ্যাকাউন্ট ডিলিট করতে চান?`)) return;
 
-            existingHistory.push(snapshot);
-            if (existingHistory.length > 10) existingHistory.shift();
+            usersDB = usersDB.filter(x => x.phone !== phone);
+            delete vehiclesDB[phone];
+            delete usageStatsDB[phone];
+            renderAdminPanel(false);
 
-            const patch = {
+            Promise.all([
+                db.ref('users/' + phone).remove(),
+                db.ref('vehicles/' + phone).remove(),
+                db.ref('usageStats/' + phone).remove()
+            ]).then(() => {
+                alert(`✓ ${label} ডিলিট করা হয়েছে।`);
+            });
+        }
+
+        function revertCustomerPackage(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            if (!u || !u.previousPackage) {
+                alert('আগের কোনো প্যাকেজ রেকর্ড পাওয়া যায়নি।');
+                return;
+            }
+            const restoredPkg = u.previousPackage;
+            const restoredTier = u.previousPackageTier !== undefined ? Number(u.previousPackageTier) : 0;
+            const restoredSlots = restoredTier === 4 ? 10 : (restoredTier === 3 ? 3 : 1);
+
+            u.activePackage = restoredPkg;
+            u.packageTier = restoredTier;
+            u.extraVehicleSlots = restoredSlots;
+            u.previousPackage = "";
+            u.previousPackageTier = 0;
+
+            renderAdminPanel(false);
+            db.ref('users/' + phone).update({
+                activePackage: restoredPkg,
+                packageTier: restoredTier,
+                extraVehicleSlots: restoredSlots,
+                previousPackage: "",
+                previousPackageTier: 0
+            }).then(() => {
+                alert(`✓ ${phone} নম্বরের প্যাকেজ আগের অবস্থায় (${restoredPkg}) ফিরিয়ে আনা হয়েছে!`);
+            });
+        }
+
+        function deletePaymentDoc(paymentId) {
+            if (!confirm('এই পেমেন্ট ডকুমেন্ট/রিকোয়েস্টটি ডিলিট করতে চান?')) return;
+            paymentsDB = paymentsDB.filter(p => String(p.id) !== String(paymentId));
+            renderAdminPanel(false);
+            db.ref('payments/' + paymentId).remove();
+        }
+
+        function adminAssignPackage(phone, safeId) {
+            const selVal = document.getElementById('pkgSelect_' + safeId).value;
+            const [pkgName, tierStr] = selVal.split('|');
+            const tier = Number(tierStr) || 0;
+            const now = new Date().getTime();
+            const slots = tier === 4 ? 10 : (tier === 3 ? 3 : 1);
+
+            const u = usersDB.find(x => x.phone === phone);
+            const prevPkg = u ? (u.activePackage || "ফ্রি ট্রায়াল (৫ দিন)") : "ফ্রি ট্রায়াল (৫ দিন)";
+            const prevTier = u ? getPackageTier(u) : 0;
+
+            const updates = {
+                previousPackage: prevPkg,
+                previousPackageTier: prevTier,
                 activePackage: pkgName,
                 packageTier: tier,
-                packageStartDate: nowTime,
-                cycleStartDate: nowTime,
+                packageStartDate: now,
+                cycleStartDate: now,
+                paidCycleStart: now,
                 extraVehicleSlots: slots,
                 manualActive: true,
-                packageHistory: existingHistory
+                failedAttempts: 0
             };
-            Object.assign(targetUser, patch);
+            if (u) Object.assign(u, updates);
             renderAdminPanel(false);
-
-            db.ref('users/' + phone).update(patch).then(() => {
-                alert(`কাস্টমারের জন্য "${pkgName}" ও ${slots}টি গাড়ির সুবিধা চালু করা হয়েছে! (ভুল হলে "↩ আগের প্যাকেজে ফেরান" বাটনে ক্লিক করুন)`);
+            db.ref('users/' + phone).update(updates).then(() => {
+                alert(`✓ ${phone} নম্বরে "${pkgName}" সেট করা হয়েছে!`);
             });
         }
 
-        function revertUserPackage(phone) {
-            const targetUser = usersDB.find(u => u.phone === phone);
-            if (!targetUser) return;
-
-            const history = Array.isArray(targetUser.packageHistory) ? [...targetUser.packageHistory] : [];
-            if (history.length === 0) {
-                alert('ফেরার মতো কোনো আগের প্যাকেজ রেকর্ড পাওয়া যায়নি!');
+        function adjustCustomerBonusDays(phone, safeId) {
+            const val = parseInt(document.getElementById('bonusDays_' + safeId).value, 10);
+            if (isNaN(val)) {
+                alert('দিন সংখ্যা লিখুন (যেমন: 10 বা -5)');
                 return;
             }
-
-            const prevState = history.pop();
-            if (!confirm(`কাস্টমার (${targetUser.name}) কে ভুল আপডেট বাতিল করে আগের "${prevState.activePackage}" এ ফিরিয়ে নিতে চান?`)) {
-                return;
+            const u = usersDB.find(x => x.phone === phone);
+            const nextBonus = (Number(u?.bonusDays) || 0) + val;
+            if (u) {
+                u.bonusDays = nextBonus;
+                if (nextBonus > 0) u.manualActive = true;
             }
-
-            const patch = {
-                activePackage: prevState.activePackage,
-                packageTier: prevState.packageTier,
-                extraVehicleSlots: prevState.extraVehicleSlots,
-                packageStartDate: prevState.packageStartDate,
-                cycleStartDate: prevState.cycleStartDate,
-                manualActive: prevState.manualActive,
-                packageHistory: history
-            };
-            Object.assign(targetUser, patch);
             renderAdminPanel(false);
-
-            db.ref('users/' + phone).update(patch).then(() => {
-                alert(`✓ কাস্টমারকে আগের প্যাকেজ "${prevState.activePackage}" এ ফিরিয়ে নেওয়া হয়েছে!`);
+            db.ref('users/' + phone).update({ bonusDays: nextBonus, manualActive: nextBonus > 0 ? true : (u?.manualActive || false) }).then(() => {
+                alert(`✓ বোনাস দিন আপডেট হয়েছে! মোট বোনাস দিন: ${nextBonus} দিন`);
             });
         }
 
-        function toggleManualActive(phone, status) {
-            const targetUser = usersDB.find(u => u.phone === phone);
-            if (targetUser) targetUser.manualActive = status;
-            renderAdminPanel(false);
-            db.ref('users/' + phone + '/manualActive').set(status);
-        }
-
-        function toggleLoanOneMonthRule(phone, isBypassed) {
-            const targetUser = usersDB.find(u => u.phone === phone);
-            if (targetUser) targetUser.loanEligibleOverride = isBypassed;
-            renderAdminPanel(false);
-            db.ref('users/' + phone + '/loanEligibleOverride').set(isBypassed);
-        }
-
-        function approveLoan(id) {
-            const approvalTime = new Date().getTime();
-            const target = loansDB.find(l => String(l.id) === String(id));
-            if (target) { target.status = 'approved'; target.approvalTime = approvalTime; }
-            renderAdminPanel(false);
-            db.ref('loans/' + id).update({ status: 'approved', approvalTime });
-        }
-
-        function rejectLoan(id) {
-            const reason = prompt('লোন আবেদন বাতিল করার কারণ লিখুন (যেমন: ছবি খারাপ, বাইরে আসে নাই, ভাই তাদের সমস্যা):');
-            if (reason === null) return;
-            const cleanReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
-            const rejectedTime = new Date().toLocaleString();
-            const target = loansDB.find(l => String(l.id) === String(id));
-            if (target) { target.status = 'rejected'; target.rejectReason = cleanReason; target.rejectedTime = rejectedTime; }
-            renderAdminPanel(false);
-            db.ref('loans/' + id).update({ status: 'rejected', rejectReason: cleanReason, rejectedTime });
-        }
-
-        function clearLoan(id) {
-            const paidTime = new Date().toLocaleString();
-            const target = loansDB.find(l => String(l.id) === String(id));
-            if (target) { target.status = 'paid'; target.paidTime = paidTime; }
-            renderAdminPanel(false);
-            db.ref('loans/' + id).update({ status: 'paid', paidTime });
-        }
-
-        function markRechargeDone(id) {
-            const completedTime = new Date().toLocaleString();
-            const target = rechargesDB.find(r => String(r.id) === String(id));
-            if (target) { target.status = 'completed'; target.completedTime = completedTime; }
-            renderAdminPanel(false);
-            db.ref('recharges/' + id).update({ status: 'completed', completedTime });
-        }
-
-        function clearRechargePaid(id) {
-            const nowStr = new Date().toLocaleString();
-            const target = rechargesDB.find(r => String(r.id) === String(id));
-            if (target) { target.status = 'paid'; target.completedTime = nowStr; target.paidTime = nowStr; }
-            renderAdminPanel(false);
-            db.ref('recharges/' + id).update({ status: 'paid', completedTime: nowStr, paidTime: nowStr });
-        }
-
-        function rejectRecharge(id) {
-            const reason = prompt('ফ্লেক্সিলোড বাতিল করার কারণ লিখুন:');
-            if (reason === null) return;
-            const cleanReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
-            const rejectedTime = new Date().toLocaleString();
-            const target = rechargesDB.find(r => String(r.id) === String(id));
-            if (target) { target.status = 'rejected'; target.rejectReason = cleanReason; target.rejectedTime = rejectedTime; }
-            renderAdminPanel(false);
-            db.ref('recharges/' + id).update({ status: 'rejected', rejectReason: cleanReason, rejectedTime });
-        }
-
-        function markBillDone(id) {
-            const completedTime = new Date().toLocaleString();
-            const target = billsDB.find(b => String(b.id) === String(id));
-            if (target) { target.status = 'completed'; target.completedTime = completedTime; }
-            renderAdminPanel(false);
-            db.ref('bills/' + id).update({ status: 'completed', completedTime });
-        }
-
-        function clearBillPaid(id) {
-            const nowStr = new Date().toLocaleString();
-            const target = billsDB.find(b => String(b.id) === String(id));
-            if (target) { target.status = 'paid'; target.completedTime = nowStr; target.paidTime = nowStr; }
-            renderAdminPanel(false);
-            db.ref('bills/' + id).update({ status: 'paid', completedTime: nowStr, paidTime: nowStr });
-        }
-
-        function rejectBill(id) {
-            const reason = prompt('বিদ্যুৎ বিল বাতিল করার কারণ লিখুন:');
-            if (reason === null) return;
-            const cleanReason = reason.trim() || 'নির্দিষ্ট কারণ উল্লেখ করা হয়নি';
-            const rejectedTime = new Date().toLocaleString();
-            const target = billsDB.find(b => String(b.id) === String(id));
-            if (target) { target.status = 'rejected'; target.rejectReason = cleanReason; target.rejectedTime = rejectedTime; }
-            renderAdminPanel(false);
-            db.ref('bills/' + id).update({ status: 'rejected', rejectReason: cleanReason, rejectedTime });
-        }
-
-        function approvePayment(paymentId) {
-            const pay = paymentsDB.find(p => p.id == paymentId);
-            if(pay) {
-                pay.status = 'approved';
-                const targetUser = usersDB.find(u => u.phone === pay.phone) || {};
-                const approvalTime = new Date().getTime();
-                pay.approvalTime = approvalTime;
-                const pkgName = pay.packageName || '১/ মাসিক প্যাকেজ - ২০ টাকা';
-                let tier = 1;
-                let slots = 1;
-                if (pkgName.includes("VIP") || pkgName.includes("৭২০")) { tier = 4; slots = 10; }
-                else if (pkgName.includes("৪৮০")) { tier = 3; slots = 3; }
-                else if (pkgName.includes("২৪০")) { tier = 2; slots = 1; }
-
-                const existingHistory = Array.isArray(targetUser.packageHistory) ? [...targetUser.packageHistory] : [];
-                existingHistory.push({
-                    activePackage: targetUser.activePackage || "ফ্রি ট্রায়াল (৫ দিন)",
-                    packageTier: getPackageTier(targetUser),
-                    extraVehicleSlots: Number(targetUser.extraVehicleSlots) || 1,
-                    packageStartDate: targetUser.packageStartDate || targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || approvalTime,
-                    cycleStartDate: targetUser.cycleStartDate || targetUser.firstRegDate || targetUser.regDate || approvalTime,
-                    manualActive: !!targetUser.manualActive,
-                    savedAt: new Date().toLocaleString()
-                });
-
-                const userPatch = {
-                    cycleStartDate: approvalTime,
-                    packageStartDate: approvalTime,
-                    paidCycleStart: approvalTime,
-                    activePackage: pkgName,
-                    packageTier: tier,
-                    extraVehicleSlots: slots,
-                    manualActive: false,
-                    packageHistory: existingHistory
-                };
-                Object.assign(targetUser, userPatch);
-                renderAdminPanel(false);
-
-                db.ref('payments/' + paymentId).update({ status: 'approved', approvalTime }).then(() => {
-                    return db.ref('users/' + pay.phone).update(userPatch);
-                }).then(() => {
-                    alert('পেমেন্ট রিসিভ ও অ্যাপ্রুভ করা হয়েছে! প্যাকেজ, মেয়াদ ও কাউন্টার আপডেট হয়েছে।');
-                });
+        function adjustCustomerLimit(phone, safeId) {
+            const val = parseInt(document.getElementById('limitAdj_' + safeId).value, 10);
+            if (isNaN(val)) {
+                alert('টাকার লিমিট সমন্বয় লিখুন (যেমন: 100 বা -50)');
+                return;
             }
+            const u = usersDB.find(x => x.phone === phone);
+            const nextLimitBonus = (Number(u?.customLimitBonus) || 0) + val;
+            if (u) u.customLimitBonus = nextLimitBonus;
+            renderAdminPanel(false);
+            db.ref('users/' + phone).update({ customLimitBonus: nextLimitBonus }).then(() => {
+                alert(`✓ লিমিট সমন্বয় আপডেট হয়েছে! বর্তমান সমন্বয়: ${nextLimitBonus}৳`);
+            });
         }
 
-        function adminResetUser(phone) {
-            const targetUser = usersDB.find(u => u.phone === phone);
-            if (targetUser) targetUser.failedAttempts = 0;
+        function toggleLoanOverride(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            const nextVal = !(u && u.loanEligibleOverride);
+            if (u) u.loanEligibleOverride = nextVal;
+            renderAdminPanel(false);
+            db.ref('users/' + phone).update({ loanEligibleOverride: nextVal }).then(() => {
+                alert(nextVal ? '✓ কাস্টমারকে রিকোয়েস্ট নোটের বিশেষ অনুমতি দেওয়া হয়েছে।' : '✓ বিশেষ অনুমতি বন্ধ করা হয়েছে।');
+            });
+        }
+
+        function resetFailedPin(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            if (u) u.failedAttempts = 0;
             renderAdminPanel(false);
             db.ref('users/' + phone).update({ failedAttempts: 0 }).then(() => {
-                alert('অ্যাকাউন্ট আনলক করা হয়েছে!');
+                alert('✓ পিন লক খুলে দেওয়া হয়েছে!');
             });
         }
 
-        function adminChangePassword(phone) {
-            const newPass = prompt('নতুন ৪ সংখ্যার পাসওয়ার্ড দিন:');
-            if (newPass && newPass.length === 4) {
-                const targetUser = usersDB.find(u => u.phone === phone);
-                if (targetUser) { targetUser.pass = newPass; targetUser.failedAttempts = 0; }
+        function approvePayment(phone, paymentId) {
+            const now = new Date().getTime();
+            const payObj = paymentsDB.find(p => String(p.id) === String(paymentId));
+            const pkgName = (payObj && payObj.packageName) ? payObj.packageName : 'মাসিক প্যাকেজ - ২০ টাকা';
+            const tier = getPackageTier({ activePackage: pkgName });
+            const slots = tier === 4 ? 10 : (tier === 3 ? 3 : 1);
+
+            const u = usersDB.find(x => x.phone === phone);
+            const prevPkg = u ? (u.activePackage || "ফ্রি ট্রায়াল (৫ দিন)") : "ফ্রি ট্রায়াল (৫ দিন)";
+            const prevTier = u ? getPackageTier(u) : 0;
+
+            if (payObj) {
+                payObj.status = 'approved';
+                payObj.approvalTime = now;
+            }
+            const userUpdates = {
+                previousPackage: prevPkg,
+                previousPackageTier: prevTier,
+                paidCycleStart: now,
+                cycleStartDate: now,
+                packageStartDate: now,
+                activePackage: pkgName,
+                packageTier: tier,
+                extraVehicleSlots: slots,
+                manualActive: true,
+                failedAttempts: 0
+            };
+            if (u) Object.assign(u, userUpdates);
+
+            renderAdminPanel(false);
+            Promise.all([
+                db.ref('payments/' + paymentId).update({ status: 'approved', approvalTime: now }),
+                db.ref('users/' + phone).update(userUpdates)
+            ]).then(() => {
+                alert(`✓ পেমেন্ট ও প্যাকেজ (${pkgName}) অ্যাপ্রুভ হয়েছে!`);
+            });
+        }
+
+        function rejectPayment(phone, paymentId) {
+            const reason = prompt('পেমেন্ট/প্যাকেজ বাতিলের কারণ লিখুন:') || 'যাচাইয়ে মিল পাওয়া যায়নি';
+            const payObj = paymentsDB.find(p => String(p.id) === String(paymentId));
+            if (payObj) {
+                payObj.status = 'rejected';
+                payObj.rejectReason = reason;
+            }
+            renderAdminPanel(false);
+            db.ref('payments/' + paymentId).update({ status: 'rejected', rejectReason: reason }).then(() => {
+                alert('পেমেন্ট রিকোয়েস্ট বাতিল করা হয়েছে।');
+            });
+        }
+
+        function toggleLock(phone) {
+            const u = usersDB.find(x => x.phone === phone);
+            if (!u) return;
+            const expInfo = getRemainingDaysInfo(u);
+            const now = new Date().getTime();
+
+            if (expInfo.isExpired) {
+                const updates = {
+                    manualActive: true,
+                    cycleStartDate: now,
+                    packageStartDate: now,
+                    paidCycleStart: now,
+                    failedAttempts: 0
+                };
+                Object.assign(u, updates);
                 renderAdminPanel(false);
-                db.ref('users/' + phone).update({ pass: newPass, failedAttempts: 0 }).then(() => {
-                    alert('পাসওয়ার্ড পরিবর্তিত হয়েছে!');
+                db.ref('users/' + phone).update(updates).then(() => {
+                    alert(`✓ ${phone} নম্বরটি আনলক / চালু করা হয়েছে!`);
                 });
             } else {
-                alert('সঠিক ৪ সংখ্যার পাসওয়ার্ড দিন।');
+                const updates = {
+                    manualActive: false,
+                    bonusDays: 0,
+                    cycleStartDate: now - (400 * 24 * 60 * 60 * 1000),
+                    packageStartDate: now - (400 * 24 * 60 * 60 * 1000),
+                    paidCycleStart: now - (400 * 24 * 60 * 60 * 1000),
+                    firstRegDate: now - (400 * 24 * 60 * 60 * 1000),
+                    regDate: now - (400 * 24 * 60 * 60 * 1000)
+                };
+                Object.assign(u, updates);
+                renderAdminPanel(false);
+                db.ref('users/' + phone).update(updates).then(() => {
+                    alert(`✓ ${phone} নম্বরটি লক / মেয়াদোত্তীর্ণ করা হয়েছে!`);
+                });
             }
         }
 
-        function adminDeleteUser(phone) {
-            if (confirm('⚠️ সত্যিই এই কাস্টমার ডিলিট করতে চান?')) {
-                usersDB = usersDB.filter(u => u.phone !== phone);
+        function approveLoan(loanId) {
+            const now = new Date().getTime();
+            const target = loansDB.find(l => String(l.id) === String(loanId));
+            if (target) {
+                target.status = 'approved';
+                target.approvalTime = now;
+            }
+            renderAdminPanel(false);
+            db.ref('loans/' + loanId).update({ status: 'approved', approvalTime: now }).then(() => {
+                alert('✓ রিকোয়েস্ট নোট অনুমোদিত! ৭ দিনের কাউন্টডাউন শুরু হয়েছে।');
+            });
+        }
+
+        function rejectLoan(loanId) {
+            const reason = prompt('বাতিলের কারণ লিখুন:') || 'কাগজপত্র/শর্ত অসম্পূর্ণ';
+            const target = loansDB.find(l => String(l.id) === String(loanId));
+            if (target) {
+                target.status = 'rejected';
+                target.rejectReason = reason;
+            }
+            renderAdminPanel(false);
+            db.ref('loans/' + loanId).update({ status: 'rejected', rejectReason: reason }).then(() => {
+                alert('রিকোয়েস্ট নোট বাতিল করা হয়েছে।');
+            });
+        }
+
+        function clearLoan(loanId) {
+            const nowStr = new Date().toLocaleString();
+            const target = loansDB.find(l => String(l.id) === String(loanId));
+            if (target) {
+                target.status = 'paid';
+                target.paidTime = nowStr;
+            }
+            renderAdminPanel(false);
+            db.ref('loans/' + loanId).update({ status: 'paid', paidTime: nowStr }).then(() => {
+                alert('✓ হিসাব পরিশোধ সম্পন্ন হয়েছে এবং কমপ্লিট বক্সে যুক্ত হয়েছে।');
+            });
+        }
+
+        function markRechargeDone(rechId) {
+            const nowStr = new Date().toLocaleString();
+            const target = rechargesDB.find(r => String(r.id) === String(rechId));
+            if (target) {
+                target.status = 'completed';
+                target.completedTime = nowStr;
+            }
+            renderAdminPanel(false);
+            db.ref('recharges/' + rechId).update({ status: 'completed', completedTime: nowStr }).then(() => {
+                alert('✓ ফ্লেক্সিলোড সম্পন্ন মার্ক করা হয়েছে।');
+            });
+        }
+
+        function clearRechargePaid(rechId) {
+            const nowStr = new Date().toLocaleString();
+            const target = rechargesDB.find(r => String(r.id) === String(rechId));
+            if (target) {
+                target.status = 'paid';
+                target.paidTime = nowStr;
+            }
+            renderAdminPanel(false);
+            db.ref('recharges/' + rechId).update({ status: 'paid', paidTime: nowStr }).then(() => {
+                alert('✓ ফ্লেক্সিলোড পেইড (Clear) হয়েছে এবং কমপ্লিট বক্সে যুক্ত হয়েছে!');
+            });
+        }
+
+        function rejectRecharge(rechId) {
+            const reason = prompt('ফ্লেক্সিলোড বাতিলের কারণ লিখুন:') || 'যাচাইয়ে বাতিল করা হয়েছে';
+            const target = rechargesDB.find(r => String(r.id) === String(rechId));
+            if (target) {
+                target.status = 'rejected';
+                target.rejectReason = reason;
+            }
+            renderAdminPanel(false);
+            db.ref('recharges/' + rechId).update({ status: 'rejected', rejectReason: reason }).then(() => {
+                alert('ফ্লেক্সিলোড বাতিল করা হয়েছে।');
+            });
+        }
+
+        function markBillDone(billId) {
+            const nowStr = new Date().toLocaleString();
+            const target = billsDB.find(b => String(b.id) === String(billId));
+            if (target) {
+                target.status = 'completed';
+                target.completedTime = nowStr;
+            }
+            renderAdminPanel(false);
+            db.ref('bills/' + billId).update({ status: 'completed', completedTime: nowStr }).then(() => {
+                alert('✓ বিদ্যুৎ বিল সম্পন্ন মার্ক করা হয়েছে।');
+            });
+        }
+
+        function clearBillPaid(billId) {
+            const nowStr = new Date().toLocaleString();
+            const target = billsDB.find(b => String(b.id) === String(billId));
+            if (target) {
+                target.status = 'paid';
+                target.paidTime = nowStr;
+            }
+            renderAdminPanel(false);
+            db.ref('bills/' + billId).update({ status: 'paid', paidTime: nowStr }).then(() => {
+                alert('✓ বিদ্যুৎ বিল পেইড (Clear) হয়েছে এবং কমপ্লিট বক্সে যুক্ত হয়েছে!');
+            });
+        }
+
+        function rejectBill(billId) {
+            const reason = prompt('বিদ্যুৎ বিল বাতিলের কারণ লিখুন:') || 'যাচাইয়ে বাতিল করা হয়েছে';
+            const target = billsDB.find(b => String(b.id) === String(billId));
+            if (target) {
+                target.status = 'rejected';
+                target.rejectReason = reason;
+            }
+            renderAdminPanel(false);
+            db.ref('bills/' + billId).update({ status: 'rejected', rejectReason: reason }).then(() => {
+                alert('বিদ্যুৎ বিল বাতিল করা হয়েছে।');
+            });
+        }
+
+        function deleteRejectedRecord(kind, id) {
+            if (!confirm('বাতিল রেকর্ডটি স্থায়ীভাবে মুছে ফেলতে চান?')) return;
+            if (kind === 'loan') {
+                loansDB = loansDB.filter(x => String(x.id) !== String(id));
                 renderAdminPanel(false);
-                db.ref('users/' + phone).remove().then(() => {
-                    alert('ডিলিট সম্পন্ন!');
-                });
+                db.ref('loans/' + id).remove();
+            } else if (kind === 'recharge') {
+                rechargesDB = rechargesDB.filter(x => String(x.id) !== String(id));
+                renderAdminPanel(false);
+                db.ref('recharges/' + id).remove();
+            } else if (kind === 'bill') {
+                billsDB = billsDB.filter(x => String(x.id) !== String(id));
+                renderAdminPanel(false);
+                db.ref('bills/' + id).remove();
+            }
+        }
+
+        function deleteCompletedRecord(kind, id) {
+            if (!confirm('এই কমপ্লিট রেকর্ডটি স্থায়ীভাবে ডিলিট করতে চান?')) return;
+            if (kind === 'loan') {
+                loansDB = loansDB.filter(x => String(x.id) !== String(id));
+                renderAdminPanel(false);
+                db.ref('loans/' + id).remove();
+            } else if (kind === 'recharge') {
+                rechargesDB = rechargesDB.filter(x => String(x.id) !== String(id));
+                renderAdminPanel(false);
+                db.ref('recharges/' + id).remove();
+            } else if (kind === 'bill') {
+                billsDB = billsDB.filter(x => String(x.id) !== String(id));
+                renderAdminPanel(false);
+                db.ref('bills/' + id).remove();
             }
         }
     </script>
