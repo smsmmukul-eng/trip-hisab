@@ -64,8 +64,9 @@
         <header id="mainHeader" class="hidden">
             <div class="purple-bg text-white p-3 text-center relative shadow-md">
                 <div class="flex items-center justify-center space-x-2">
-                    <div class="w-11 h-11 rounded-full border-2 border-white shadow overflow-hidden relative shrink-0">
-                        <img src="logo.png" alt="টিপের হিসাব লোগো" class="w-full h-full object-cover rounded-full block" onerror="this.style.display='none';">
+                    <div class="w-11 h-11 bg-gradient-to-br from-yellow-300 to-amber-500 text-purple-950 rounded-full flex items-center justify-center border-2 border-white shadow overflow-hidden relative shrink-0">
+                        <img src="logo.png" onerror="this.style.display='none'" alt="টিপের হিসাব লোগো" class="w-full h-full object-cover rounded-full relative z-10">
+                        <span class="font-extrabold text-[10px] leading-tight tracking-tighter">টিপ<br>হিসাব</span>
                     </div>
                     <div class="text-left">
                         <h1 class="text-lg font-extrabold tracking-wide leading-tight">টিপের হিসাব</h1>
@@ -97,21 +98,23 @@
             </div>
         </header>
 
-
         <!-- Dynamic Content Area -->
         <main id="appContent" class="p-3">
 
             <!-- Authentication View -->
             <div id="authView" class="py-6 px-4">
                 <div class="text-center mb-6">
-                    <div class="w-24 h-24 rounded-full mx-auto mb-2 border-4 border-yellow-400 shadow-lg overflow-hidden relative">
-                        <img src="logo.png" alt="টিপের হিসাব লোগো" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none';">
+                    <div class="w-24 h-24 bg-gradient-to-br from-purple-800 via-purple-700 to-indigo-900 text-yellow-300 rounded-full flex flex-col items-center justify-center mx-auto mb-2 border-4 border-yellow-400 shadow-lg overflow-hidden relative">
+                        <img src="logo.png" onerror="this.style.display='none'" alt="টিপের হিসাব লোগো" class="w-full h-full object-cover rounded-full relative z-10">
+                        <i class="fa-solid fa-truck-fast text-2xl text-yellow-300 mb-0.5"></i>
+                        <span class="text-[11px] font-extrabold text-white">টিপের হিসাব</span>
                     </div>
                     <h2 class="text-2xl font-bold text-purple-900">টিপের হিসাব ও হিসাব-ব্যবস্থা</h2>
                     <p class="text-xs text-gray-500">ট্রিপ হিসাব, রিকোয়েস্ট ট্র্যাকিং, ৬৪ জেলা ও পরিবহন খরচের সহজ হিসাব</p>
                     <p class="text-[11px] text-purple-700 font-bold mt-1">⚠️ প্রথম ৫ দিন ফ্রি ট্রায়াল! এরপর প্রতি মাসে মাত্র ২০ টাকা চার্জ প্রযোজ্য।</p>
-                </div> 
-               <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 shadow-sm">
+                </div>
+
+                <div class="bg-purple-50 p-4 rounded-xl border border-purple-200 shadow-sm">
                     <div class="flex border-b border-purple-200 mb-4">
                         <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="w-1/2 py-2 font-bold text-gray-500">লগইন</button>
                         <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="w-1/2 py-2 font-bold text-purple-800 border-b-2 border-purple-800">রেজিস্ট্রেশন</button>
